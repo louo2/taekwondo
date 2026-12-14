@@ -28,7 +28,7 @@
 
       <div class="header-right">
         <div class="player-pill" id="header-player-pill"></div>
-        <button class="touch-toggle-btn arena-only-btn" id="btn-toggle-touch" title="開啟或隱藏螢幕觸控手把">📱 觸控手把</button>
+        <button class="touch-toggle-btn arena-only-btn" id="btn-toggle-touch" title="開啟或隱藏手遊虛擬搖桿">📱 手遊搖桿</button>
         <button class="quit-match-btn arena-only-btn" id="btn-quit-match">離開賽場</button>
         <button class="icon-btn" id="btn-mute" title="切換音效">🔊</button>
       </div>
@@ -154,6 +154,49 @@
               <span>有效命中：0 次</span>
             </div>
             <canvas id="arena-canvas" width="1040" height="520"></canvas>
+
+            <!-- Mobile-Game Floating Translucent Overlay Controls -->
+            <div class="mobile-hud-controls hidden" id="mobile-hud-controls">
+              <div class="mob-left-cluster">
+                <div class="mob-util-row">
+                  <button class="mob-pill-btn util-btn" data-util="switch">🔄 換腳</button>
+                  <button class="mob-pill-btn util-btn" data-util="lean_back">💨 閃避</button>
+                  <button class="mob-pill-btn util-btn" data-util="feint">⚡ 假動作</button>
+                </div>
+                <div class="mob-stick-row">
+                  <div class="mob-joystick" id="mob-joystick" aria-label="虛擬方向搖桿">
+                    <span class="joy-dir left">◀</span>
+                    <span class="joy-dir right">▶</span>
+                    <span class="joy-dir down">🛡</span>
+                    <div class="mob-joy-knob" id="mob-joy-knob"></div>
+                  </div>
+                  <button class="mob-guard-btn" id="mob-guard-btn">
+                    <span>🛡</span>
+                    <small>防禦</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mob-right-cluster">
+                <div class="mob-tech-row mob-row-4">
+                  <button class="mob-atk-btn t2 tech-btn" data-tech="double_roundhouse"><span>雙飛</span><small>2×2</small></button>
+                  <button class="mob-atk-btn t3 tech-btn" data-tech="hook_kick"><span>勾踢</span><small>3分</small></button>
+                  <button class="mob-atk-btn t4 tech-btn" data-tech="tornado_body"><span>360中</span><small>4分</small></button>
+                  <button class="mob-atk-btn t5 tech-btn" data-tech="spin_head"><span>旋頭</span><small>5分</small></button>
+                </div>
+                <div class="mob-tech-row mob-row-3">
+                  <button class="mob-atk-btn t3 tech-btn" data-tech="high_kick"><span>上旋</span><small>3分</small></button>
+                  <button class="mob-atk-btn t3 tech-btn" data-tech="axe_kick"><span>下劈</span><small>3分</small></button>
+                  <button class="mob-atk-btn t4 tech-btn" data-tech="back_kick"><span>後踢</span><small>4分</small></button>
+                </div>
+                <div class="mob-tech-row mob-row-main">
+                  <button class="mob-atk-btn main t1 tech-btn" data-tech="punch"><span>正拳</span><small>1分</small></button>
+                  <button class="mob-atk-btn main t2 tech-btn" data-tech="cut_kick"><span>截擊</span><small>2分</small></button>
+                  <button class="mob-atk-btn main t2 tech-btn" data-tech="roundhouse"><span>旋踢</span><small>2分</small></button>
+                </div>
+              </div>
+            </div>
+
             <div class="controls-help-drawer hidden" id="controls-help-drawer">
               <div class="help-col">
                 <h4>方案 A：雙手鍵盤（左側移動 ＋ 右側字母）</h4>

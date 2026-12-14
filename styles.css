@@ -1623,3 +1623,327 @@ body.touch-gamepad .tech-btn {
     font-size: 10.5px;
   }
 }
+
+/* MOBILE GAME FLOATING JOYSTICK & ACTION BUTTONS */
+body.touch-gamepad .controls-dock {
+  display: none !important;
+}
+
+body.touch-gamepad #btn-toggle-dock,
+body.touch-gamepad #btn-toggle-help {
+  display: none;
+}
+
+.mobile-hud-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 10px 14px 12px;
+  gap: 8px;
+}
+
+.mobile-hud-controls.hidden {
+  display: none;
+}
+
+.mob-left-cluster,
+.mob-right-cluster {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mob-left-cluster {
+  align-items: flex-start;
+}
+
+.mob-right-cluster {
+  align-items: flex-end;
+}
+
+.mob-util-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.mob-pill-btn {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: rgba(15, 23, 42, 0.46);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  color: #f8fafc;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+
+.mob-pill-btn:active,
+.mob-pill-btn.active {
+  transform: scale(0.93);
+  background: rgba(37, 99, 235, 0.85);
+  border-color: #93c5fd;
+}
+
+.mob-stick-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.mob-joystick {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.34);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(5px);
+  position: relative;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(15, 23, 42, 0.22);
+}
+
+.mob-joystick.dragging {
+  border-color: rgba(96, 165, 250, 0.9);
+  background: rgba(15, 23, 42, 0.46);
+}
+
+.joy-dir {
+  position: absolute;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.68);
+  pointer-events: none;
+  font-weight: 800;
+}
+
+.joy-dir.left {
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.joy-dir.right {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.joy-dir.down {
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+}
+
+.mob-joy-knob {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #ffffff, #cbd5e1);
+  border: 2.5px solid rgba(37, 99, 235, 0.85);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.42);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform 0.08s ease-out;
+}
+
+.mob-joystick.dragging .mob-joy-knob {
+  transition: none;
+}
+
+.mob-guard-btn {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(30, 64, 175, 0.56);
+  border: 2px solid rgba(147, 197, 253, 0.82);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+}
+
+.mob-guard-btn small {
+  font-size: 10px;
+  line-height: 1.1;
+}
+
+.mob-guard-btn.active {
+  background: rgba(37, 99, 235, 0.92);
+  border-color: #fde047;
+  transform: scale(0.93);
+}
+
+.mob-tech-row {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.mob-atk-btn {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  min-width: 48px;
+  height: 40px;
+  padding: 2px 6px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.48);
+  border: 1.8px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
+  transition: transform 0.06s ease, background 0.08s ease;
+}
+
+.mob-atk-btn small {
+  font-size: 9px;
+  opacity: 0.9;
+}
+
+.mob-atk-btn.t1,
+.mob-atk-btn.t2 {
+  border-color: rgba(56, 189, 248, 0.8);
+}
+
+.mob-atk-btn.t3 {
+  border-color: rgba(52, 211, 153, 0.85);
+}
+
+.mob-atk-btn.t4,
+.mob-atk-btn.t5 {
+  border-color: rgba(251, 191, 36, 0.9);
+}
+
+.mob-atk-btn.main {
+  min-width: 58px;
+  height: 50px;
+  border-radius: 18px;
+  font-size: 13px;
+  background: rgba(30, 58, 138, 0.62);
+}
+
+.mob-atk-btn:active,
+.mob-atk-btn.active {
+  transform: scale(0.92);
+  background: rgba(37, 99, 235, 0.88);
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  body.touch-gamepad .canvas-stage {
+    align-items: flex-start;
+    padding-top: 8px;
+    background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 42%, #1e40af 62%, #1e3a8a 100%);
+  }
+  body.touch-gamepad #arena-canvas {
+    height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-hud-controls {
+    padding: 8px 8px 10px;
+    gap: 4px;
+  }
+  .mob-pill-btn {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+  .mob-stick-row {
+    gap: 6px;
+  }
+  .mob-joystick {
+    width: 86px;
+    height: 86px;
+  }
+  .mob-joy-knob {
+    width: 36px;
+    height: 36px;
+  }
+  .mob-guard-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 13px;
+  }
+  .mob-tech-row {
+    gap: 4px;
+  }
+  .mob-atk-btn {
+    min-width: 40px;
+    height: 36px;
+    padding: 2px 4px;
+    font-size: 10.5px;
+    border-radius: 11px;
+  }
+  .mob-atk-btn.main {
+    min-width: 48px;
+    height: 44px;
+    border-radius: 15px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 960px) {
+  .mobile-hud-controls {
+    padding: 6px 10px;
+  }
+  .mob-joystick {
+    width: 84px;
+    height: 84px;
+  }
+  .mob-joy-knob {
+    width: 34px;
+    height: 34px;
+  }
+  .mob-guard-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .mob-atk-btn {
+    min-width: 42px;
+    height: 32px;
+    font-size: 10px;
+  }
+  .mob-atk-btn.main {
+    min-width: 50px;
+    height: 38px;
+    font-size: 11px;
+  }
+}

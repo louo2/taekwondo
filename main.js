@@ -1015,22 +1015,26 @@ function hideArenaToolbars() {
   document.getElementById('training-telemetry').classList.add('hidden');
   document.getElementById('controls-dock').classList.add('hidden');
   document.getElementById('controls-help-drawer').classList.add('hidden');
+  document.getElementById('mobile-hud-controls')?.classList.add('hidden');
   document.body.classList.remove('touch-gamepad');
 }
 
 function syncTouchGamepadUI() {
   const dock = document.getElementById('controls-dock');
+  const mobileHud = document.getElementById('mobile-hud-controls');
   const toggleBtn = document.getElementById('btn-toggle-touch');
   const isTraining = Boolean(matchEngine?.isTraining);
-  const showDock = isTraining || touchGamepadActive;
 
   document.body.classList.toggle('touch-gamepad', Boolean(touchGamepadActive));
+  if (mobileHud) {
+    mobileHud.classList.toggle('hidden', !touchGamepadActive);
+  }
   if (toggleBtn) {
     toggleBtn.classList.toggle('active', Boolean(touchGamepadActive));
-    toggleBtn.textContent = touchGamepadActive ? '📱 觸控手把：開' : '📱 觸控手把';
+    toggleBtn.textContent = touchGamepadActive ? '📱 手遊搖桿：開' : '📱 手遊搖桿';
   }
-  if (!isTraining && dock) {
-    dock.classList.toggle('hidden', !showDock);
+  if (dock) {
+    dock.classList.toggle('hidden', Boolean(touchGamepadActive) || !isTraining);
   }
 }
 
@@ -1658,13 +1662,87 @@ function bindArenaControls() {
     setHold('red', 'guard', false);
   });
 
-  // Multi-touch capable on-screen hold buttons (works for Solo, Training, and Online Host/Guest)
+  // Multi-touch capable on-screen hold buttons & mobile virtual joystick
+  let guardButtonHeld = false;
+  let joystickGuardHeld = false;
+  const syncCombinedGuard = () => {
+    setHold(isOnlineGuest() ? 'red' : 'blue', 'guard', guardButtonHeld || joystickGuardHeld);
+  };
   const applyHoldFromTouch = (inputKey, pressed) => {
-    setHold(isOnlineGuest() ? 'red' : 'blue', inputKey, pressed);
+    if (inputKey === 'guard') {
+      guardButtonHeld = pressed;
+      syncCombinedGuard();
+    } else {
+      setHold(isOnlineGuest() ? 'red' : 'blue', inputKey, pressed);
+    }
   };
   bindHoldButton('btn-move-left', 'left', applyHoldFromTouch);
   bindHoldButton('btn-move-right', 'right', applyHoldFromTouch);
   bindHoldButton('btn-guard', 'guard', applyHoldFromTouch);
+  bindHoldButton('mob-guard-btn', 'guard', applyHoldFromTouch);
+
+  const joyEl = document.getElementById('mob-joystick');
+  const knobEl = document.getElementById('mob-joy-knob');
+  if (joyEl && knobEl) {
+    let activeStickId = null;
+
+    const resetStick = () => {
+      activeStickId = null;
+      joyEl.classList.remove('dragging');
+      knobEl.style.transform = 'translate(-50%, -50%)';
+      setHold(isOnlineGuest() ? 'red' : 'blue', 'left', false);
+      setHold(isOnlineGuest() ? 'red' : 'blue', 'right', false);
+      joystickGuardHeld = false;
+      syncCombinedGuard();
+    };
+
+    const updateStickFromPoint = (clientX, clientY) => {
+      const rect = joyEl.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const maxR = rect.width * 0.34;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR && dist > 0) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      knobEl.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+
+      const side = isOnlineGuest() ? 'red' : 'blue';
+      setHold(side, 'left', dx < -11);
+      setHold(side, 'right', dx > 11);
+      joystickGuardHeld = dy > 16;
+      syncCombinedGuard();
+    };
+
+    joyEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.unlock();
+      activeStickId = e.pointerId;
+      joyEl.classList.add('dragging');
+      try {
+        joyEl.setPointerCapture?.(e.pointerId);
+      } catch {}
+      updateStickFromPoint(e.clientX, e.clientY);
+    });
+
+    joyEl.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activeStickId) return;
+      e.preventDefault();
+      updateStickFromPoint(e.clientX, e.clientY);
+    });
+
+    const releaseStick = (e) => {
+      if (e.pointerId !== activeStickId) return;
+      resetStick();
+    };
+
+    joyEl.addEventListener('pointerup', releaseStick);
+    joyEl.addEventListener('pointercancel', releaseStick);
+    joyEl.addEventListener('lostpointercapture', releaseStick);
+  }
 
   const bindInstantTouchButton = (el, handler) => {
     let lastPointerFire = 0;
