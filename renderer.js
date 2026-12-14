@@ -14,9 +14,8 @@ export function renderMatchCanvas(canvas, engine) {
   const h = canvas.height;
   const { blue, red } = engine.fighters;
 
-  // Dynamic Street Fighter-style camera pan & subtle close-range zoom (steady 1.0x in training)
-  const dist = Math.abs(red.x - blue.x);
-  const camZoom = engine.isTraining ? 1.0 : dist < 2.2 ? 1.0 + (2.2 - dist) * 0.04 : 1.0;
+  // Smooth camera pan with steady 1.0x framing (no jarring close-range screen scaling on tablets)
+  const camZoom = 1.0;
   const midX = Math.max(-1.6, Math.min(1.6, (blue.x + red.x) * 0.5));
   const parallaxOffset = -midX * 26;
 

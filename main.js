@@ -1795,7 +1795,27 @@ function bindArenaControls() {
         e.preventDefault();
       }
     });
+    arenaEl.addEventListener('dblclick', (e) => e.preventDefault());
+    arenaEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches && e.touches.length > 1 && !e.target?.closest?.('#mobile-hud-controls')) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
   }
+
+  // Block iOS/iPadOS Safari pinch gesture zoom anywhere while inside the arena
+  const preventSafariPinchZoom = (e) => {
+    if (document.body.classList.contains('in-arena')) {
+      e.preventDefault();
+    }
+  };
+  window.addEventListener('gesturestart', preventSafariPinchZoom, { passive: false });
+  window.addEventListener('gesturechange', preventSafariPinchZoom, { passive: false });
+  window.addEventListener('gestureend', preventSafariPinchZoom, { passive: false });
 
   document.getElementById('btn-ivr').addEventListener('click', (e) => {
     e.currentTarget.blur();
