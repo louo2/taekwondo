@@ -1781,6 +1781,22 @@ function bindArenaControls() {
     syncTouchGamepadUI();
   });
 
+  // Prevent accidental text selection, drag ghosts, or OS callout menus during tablet/phone play
+  const arenaEl = views.arena;
+  if (arenaEl) {
+    arenaEl.addEventListener('selectstart', (e) => {
+      if (!e.target?.closest?.('input, textarea, select')) {
+        e.preventDefault();
+      }
+    });
+    arenaEl.addEventListener('dragstart', (e) => e.preventDefault());
+    arenaEl.addEventListener('contextmenu', (e) => {
+      if (!e.target?.closest?.('input, textarea, select')) {
+        e.preventDefault();
+      }
+    });
+  }
+
   document.getElementById('btn-ivr').addEventListener('click', (e) => {
     e.currentTarget.blur();
     if (!matchEngine) return;
