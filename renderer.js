@@ -33,7 +33,7 @@ export function renderMatchCanvas(canvas, engine) {
   ctx.scale(camZoom, camZoom);
   ctx.translate(-w * 0.5 - midX * 28, -floorY);
 
-  const pxPerMeter = w / 10.2;
+  const pxPerMeter = w / 9.4;
   const toScreenX = (mx) => w * 0.5 + mx * pxPerMeter;
 
   // 1. Layered Parallax Arena & Dojang Stage Backdrop
@@ -77,10 +77,16 @@ function drawArcadeStageBackdrop(ctx, w, h, floorY, parallaxX) {
   ctx.save();
   ctx.translate(parallaxX * 0.35, 0);
 
+  // Subtle Dojang upper ceiling beam so top of frame feels grounded
+  ctx.fillStyle = '#e5dccb';
+  ctx.fillRect(-160, -40, w + 320, 56);
+  ctx.fillStyle = '#cfc2ad';
+  ctx.fillRect(-160, 14, w + 320, 4);
+
   // Three Large Sunlit Frosted Dojang Windows with Vertical Slats
   const winW = 240;
-  const winH = 166;
-  const winY = matHorizonY - winH - 30;
+  const winY = 44;
+  const winH = Math.max(170, matHorizonY - 28 - winY);
   const winPositions = [w * 0.5 - 395, w * 0.5 - 120, w * 0.5 + 155];
 
   for (const wx of winPositions) {
@@ -117,9 +123,9 @@ function drawArcadeStageBackdrop(ctx, w, h, floorY, parallaxX) {
   ctx.closePath();
   ctx.fill();
 
-  // Center Taeguk / WT Championship Crest Plaque (raised cleanly above referee head)
+  // Center Taeguk / WT Championship Crest Plaque (positioned cleanly in upper gallery zone)
   const crestX = w * 0.5;
-  const crestY = matHorizonY - 178;
+  const crestY = 92;
   ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
   ctx.beginPath();
   ctx.roundRect(crestX - 106, crestY - 35, 216, 78, 10);
