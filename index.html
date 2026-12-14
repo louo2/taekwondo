@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>世界跆拳道對打 — 道館巡迴與公開賽 (WT Kyorugi)</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">WT</div>
+        <div>
+          <h1>跆拳道擬真對打賽 <span class="sub">KYORUGI ARENA</span></h1>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="main-nav">
+        <button class="nav-btn quick-play-btn" id="btn-quick-play">⚡ 一鍵開戰</button>
+        <button class="nav-btn training-nav-btn" id="btn-training-mode">🎯 單人練習</button>
+        <button class="nav-btn pvp-nav-btn" data-view="pvp">⚔ 雙人對打</button>
+        <button class="nav-btn active" data-view="map">道館巡迴挑戰</button>
+        <button class="nav-btn" data-view="tournaments">各級公開賽</button>
+        <button class="nav-btn" data-view="profile">選手養成與規則</button>
+      </nav>
+
+      <div class="header-right">
+        <div class="player-pill" id="header-player-pill"></div>
+        <button class="quit-match-btn arena-only-btn" id="btn-quit-match">離開賽場</button>
+        <button class="icon-btn" id="btn-mute" title="切換音效">🔊</button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- VIEW 1: WORLD DOJANG MAP & CHALLENGES -->
+      <section id="view-map" class="view active">
+        <div class="map-layout">
+          <div class="panel map-panel">
+            <div class="panel-header">
+              <h2>世界道館挑戰地圖</h2>
+              <span class="hint">點擊各地道館拜訪並向駐館選手下戰帖</span>
+            </div>
+            <div class="world-map" id="world-map">
+              <div class="map-grid-lines"></div>
+              <svg class="map-routes" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polyline points="21,34 20,84 35,59 60,36 75,68 80,18" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="0.6" stroke-dasharray="2 1.5" />
+              </svg>
+              <div id="map-pins"></div>
+            </div>
+          </div>
+
+          <div class="panel location-panel">
+            <div id="location-detail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: OPEN TOURNAMENTS -->
+      <section id="view-tournaments" class="view">
+        <div id="tournaments-container"></div>
+      </section>
+
+      <!-- VIEW 3: PROFILE & WT RULES -->
+      <section id="view-profile" class="view">
+        <div id="profile-container"></div>
+      </section>
+
+      <!-- VIEW 3.5: 2P LOCAL & ONLINE WEBRTC PVP -->
+      <section id="view-pvp" class="view">
+        <div id="pvp-container"></div>
+      </section>
+
+      <!-- VIEW 4: LIVE KYORUGI ARENA -->
+      <section id="view-arena" class="view">
+        <div class="arena-wrapper">
+          <!-- Street Fighter x WT Arcade Scoreboard -->
+          <div class="scoreboard">
+            <div class="sb-fighter sb-blue">
+              <div class="sb-meta">
+                <span class="sb-tag" id="sb-blue-tag">青方選手（你）</span>
+                <span class="sb-name" id="sb-blue-name">選手</span>
+                <div class="sf-gauge-wrap left">
+                  <div class="sf-gauge-fill blue" id="sb-blue-stamina" style="width:100%"></div>
+                </div>
+                <div class="round-dots" id="sb-blue-rounds"></div>
+              </div>
+              <div class="sb-metrics">
+                <div class="gamjeom-box">
+                  <span>減分</span>
+                  <div class="gj-pips" id="sb-blue-gj"></div>
+                </div>
+                <div class="ivr-box">
+                  <button id="btn-ivr" class="ivr-btn" title="提出影像申訴 (V / .)">申訴卡 (V/.): <span id="sb-blue-ivr">1</span></button>
+                </div>
+              </div>
+              <div class="sb-score" id="sb-blue-score">0</div>
+            </div>
+
+            <div class="sb-center">
+              <div class="sb-round" id="sb-round-label">第 1 / 3 回合</div>
+              <div class="sb-clock" id="sb-clock">01:30</div>
+              <div class="sb-rule-pill" id="sb-pss-pill">感應門檻 32N ｜ 12分差</div>
+            </div>
+
+            <div class="sb-fighter sb-red">
+              <div class="sb-score" id="sb-red-score">0</div>
+              <div class="sb-metrics">
+                <div class="gamjeom-box">
+                  <span>減分</span>
+                  <div class="gj-pips" id="sb-red-gj"></div>
+                </div>
+                <div class="ivr-box">
+                  <button id="btn-ivr-red" class="ivr-btn hidden" title="紅方提出影像申訴 (.)">申訴卡 (.): <span id="sb-red-ivr-btn">1</span></button>
+                  <span class="ivr-enemy-tag" id="tag-red-ivr">申訴卡: <span id="sb-red-ivr">1</span></span>
+                </div>
+              </div>
+              <div class="sb-meta right">
+                <span class="sb-tag" id="sb-red-tag">紅方選手（對手）</span>
+                <span class="sb-name" id="sb-red-name">對手</span>
+                <div class="sf-gauge-wrap right">
+                  <div class="sf-gauge-fill red" id="sb-red-stamina" style="width:100%"></div>
+                </div>
+                <div class="round-dots" id="sb-red-rounds"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Training Mode Single-Line Toolbar (only visible in solo practice) -->
+          <div class="training-panel hidden" id="training-panel">
+            <div class="training-modes">
+              <button class="train-mode-btn active" data-tmode="static">🎯 定點電子靶</button>
+              <button class="train-mode-btn" data-tmode="guard">🛡 破防練習</button>
+              <button class="train-mode-btn" data-tmode="counter">⚡ 閃避反擊</button>
+              <label class="train-toggle">
+                <input type="checkbox" id="chk-infinite-stamina" checked />
+                <span>♾ 無限體力</span>
+              </label>
+              <button class="help-toggle-btn" id="btn-reset-training">🔄 歸零</button>
+            </div>
+            <div class="training-right-actions">
+              <button class="help-toggle-btn" id="btn-toggle-help">⌨ 完整鍵位</button>
+              <button class="help-toggle-btn" id="btn-toggle-dock">⏷ 收合按鈕</button>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="canvas-stage">
+            <div class="training-telemetry hidden" id="training-telemetry">
+              <span>距離：--</span>
+              <span>上一擊：尚未出招</span>
+              <span>有效命中：0 次</span>
+            </div>
+            <canvas id="arena-canvas" width="1040" height="520"></canvas>
+            <div class="controls-help-drawer hidden" id="controls-help-drawer">
+              <div class="help-col">
+                <h4>方案 A：雙手鍵盤（左側移動 ＋ 右側字母）</h4>
+                <ul>
+                  <li><span>移動 / 防禦</span><span><kbd>A</kbd> 後退　<kbd>D</kbd> 前進　<kbd>S</kbd> 或 <kbd>Space</kbd> 防禦</span></li>
+                  <li><span>戰術步法</span><span><kbd>Q</kbd> 換腳　<kbd>E</kbd> 後仰閃避　<kbd>F</kbd> 假動作</span></li>
+                  <li><span>申訴 / 繼續</span><span><kbd>V</kbd> 影像申訴　<kbd>Enter</kbd> 下一回合</span></li>
+                </ul>
+              </div>
+              <div class="help-col">
+                <h4>方案 B：方向鍵 ＋ 右側數字小鍵盤（需開 NumLock）</h4>
+                <ul>
+                  <li><span>移動 / 防禦</span><span><kbd>←</kbd> 後退　<kbd>→</kbd> 前進　<kbd>↓</kbd> 或 <kbd>+</kbd> 防禦</span></li>
+                  <li><span>戰術步法</span><span><kbd>/</kbd> 換腳　<kbd>-</kbd> 後仰閃避　<kbd>*</kbd> 假動作</span></li>
+                  <li><span>申訴 / 繼續</span><span><kbd>.</kbd> 影像申訴　<kbd>Enter</kbd> 下一回合</span></li>
+                </ul>
+              </div>
+            </div>
+            <div id="arena-overlay-modal" class="arena-modal hidden"></div>
+          </div>
+
+          <!-- Action Controls Bar (shown in Practice Mode only) -->
+          <div class="controls-dock hidden" id="controls-dock">
+            <div class="controls-main-grid">
+              <div class="ctrl-group">
+                <div class="move-pad">
+                  <button class="ctrl-btn" id="btn-move-left">
+                    <span class="btn-label">⬅ 後退</span>
+                    <span class="kbd-row"><kbd>A</kbd><kbd>←</kbd></span>
+                  </button>
+                  <button class="ctrl-btn guard-btn" id="btn-guard">
+                    <span class="btn-label">🛡 防禦</span>
+                    <span class="kbd-row"><kbd>S</kbd><kbd>↓</kbd><kbd>+</kbd></span>
+                  </button>
+                  <button class="ctrl-btn" id="btn-move-right">
+                    <span class="btn-label">前進 ➡</span>
+                    <span class="kbd-row"><kbd>D</kbd><kbd>→</kbd></span>
+                  </button>
+                  <button class="ctrl-btn util-btn" data-util="lean_back">
+                    <span class="btn-label">後仰閃避</span>
+                    <span class="kbd-row"><kbd>E</kbd><kbd>-</kbd></span>
+                  </button>
+                  <button class="ctrl-btn util-btn" data-util="feint">
+                    <span class="btn-label">假動作</span>
+                    <span class="kbd-row"><kbd>F</kbd><kbd>*</kbd></span>
+                  </button>
+                  <button class="ctrl-btn util-btn" data-util="switch">
+                    <span class="btn-label">換腳站位</span>
+                    <span class="kbd-row"><kbd>Q</kbd><kbd>/</kbd></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="tech-pad">
+                  <button class="tech-btn t1" data-tech="punch">
+                    <span class="tech-top"><span>正拳直擊</span><small>1分</small></span>
+                    <span class="kbd-row"><kbd>J</kbd><kbd>1</kbd></span>
+                  </button>
+                  <button class="tech-btn t2" data-tech="cut_kick">
+                    <span class="tech-top"><span>前腳截擊</span><small>2分</small></span>
+                    <span class="kbd-row"><kbd>K</kbd><kbd>2</kbd></span>
+                  </button>
+                  <button class="tech-btn t2" data-tech="roundhouse">
+                    <span class="tech-top"><span>中端旋踢</span><small>2分</small></span>
+                    <span class="kbd-row"><kbd>L</kbd><kbd>3</kbd></span>
+                  </button>
+                  <button class="tech-btn t2" data-tech="double_roundhouse">
+                    <span class="tech-top"><span>雙飛連踢</span><small>2×2</small></span>
+                    <span class="kbd-row"><kbd>H</kbd><kbd>7</kbd></span>
+                  </button>
+                  <button class="tech-btn t3" data-tech="high_kick">
+                    <span class="tech-top"><span>上端旋踢</span><small>3分</small></span>
+                    <span class="kbd-row"><kbd>U</kbd><kbd>4</kbd></span>
+                  </button>
+                  <button class="tech-btn t3" data-tech="axe_kick">
+                    <span class="tech-top"><span>上端下劈</span><small>3分</small></span>
+                    <span class="kbd-row"><kbd>Y</kbd><kbd>8</kbd></span>
+                  </button>
+                  <button class="tech-btn t3" data-tech="hook_kick">
+                    <span class="tech-top"><span>上端勾踢</span><small>3分</small></span>
+                    <span class="kbd-row"><kbd>N</kbd><kbd>9</kbd></span>
+                  </button>
+                  <button class="tech-btn t4" data-tech="back_kick">
+                    <span class="tech-top"><span>轉身後踢</span><small>4分</small></span>
+                    <span class="kbd-row"><kbd>I</kbd><kbd>5</kbd></span>
+                  </button>
+                  <button class="tech-btn t4" data-tech="tornado_body">
+                    <span class="tech-top"><span>360中端</span><small>4分</small></span>
+                    <span class="kbd-row"><kbd>P</kbd><kbd>0</kbd></span>
+                  </button>
+                  <button class="tech-btn t5" data-tech="spin_head">
+                    <span class="tech-top"><span>360旋頭</span><small>5分</small></span>
+                    <span class="kbd-row"><kbd>O</kbd><kbd>6</kbd></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
