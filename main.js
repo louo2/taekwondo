@@ -37,6 +37,10 @@ let netRole = null; // 'host' | 'guest' | null
 let netLatencyMs = null;
 let lastNetSyncSentAt = 0;
 let lastBroadcastPhase = null;
+let touchGamepadActive =
+  (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) ||
+  (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
+  (typeof window !== 'undefined' && window.innerWidth <= 1024);
 const pvpUiState = {
   onlineTab: 'host',
   localP2Name: '紅方挑戰者',
@@ -1011,6 +1015,23 @@ function hideArenaToolbars() {
   document.getElementById('training-telemetry').classList.add('hidden');
   document.getElementById('controls-dock').classList.add('hidden');
   document.getElementById('controls-help-drawer').classList.add('hidden');
+  document.body.classList.remove('touch-gamepad');
+}
+
+function syncTouchGamepadUI() {
+  const dock = document.getElementById('controls-dock');
+  const toggleBtn = document.getElementById('btn-toggle-touch');
+  const isTraining = Boolean(matchEngine?.isTraining);
+  const showDock = isTraining || touchGamepadActive;
+
+  document.body.classList.toggle('touch-gamepad', Boolean(touchGamepadActive));
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('active', Boolean(touchGamepadActive));
+    toggleBtn.textContent = touchGamepadActive ? '📱 觸控手把：開' : '📱 觸控手把';
+  }
+  if (!isTraining && dock) {
+    dock.classList.toggle('hidden', !showDock);
+  }
 }
 
 function configureScoreboardParticipants() {
@@ -1065,6 +1086,7 @@ function startMatch(opponentProfile, context) {
   });
 
   configureScoreboardParticipants();
+  syncTouchGamepadUI();
   switchView('arena');
   updateScoreboardDOM();
 
@@ -1089,6 +1111,7 @@ function startLocalPvpMatch(blueProfile, redProfile, rulesConfig) {
   });
 
   configureScoreboardParticipants();
+  syncTouchGamepadUI();
   switchView('arena');
   updateScoreboardDOM();
 
@@ -1115,6 +1138,7 @@ function startOnlinePvpMatch(role, blueProfile, redProfile, rulesConfig) {
   });
 
   configureScoreboardParticipants();
+  syncTouchGamepadUI();
   switchView('arena');
   updateScoreboardDOM();
 
@@ -1160,6 +1184,7 @@ function startTrainingSession() {
   const toggleDockBtn = document.getElementById('btn-toggle-dock');
   if (toggleDockBtn) toggleDockBtn.textContent = '⏷ 收合按鈕';
 
+  syncTouchGamepadUI();
   switchView('arena');
   updateScoreboardDOM();
 
@@ -1633,27 +1658,49 @@ function bindArenaControls() {
     setHold('red', 'guard', false);
   });
 
-  // On-screen hold buttons
-  bindHoldButton('btn-move-left', 'left');
-  bindHoldButton('btn-move-right', 'right');
-  bindHoldButton('btn-guard', 'guard');
+  // Multi-touch capable on-screen hold buttons (works for Solo, Training, and Online Host/Guest)
+  const applyHoldFromTouch = (inputKey, pressed) => {
+    setHold(isOnlineGuest() ? 'red' : 'blue', inputKey, pressed);
+  };
+  bindHoldButton('btn-move-left', 'left', applyHoldFromTouch);
+  bindHoldButton('btn-move-right', 'right', applyHoldFromTouch);
+  bindHoldButton('btn-guard', 'guard', applyHoldFromTouch);
+
+  const bindInstantTouchButton = (el, handler) => {
+    let lastPointerFire = 0;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      el.blur();
+      lastPointerFire = performance.now();
+      sound.unlock();
+      handler();
+    });
+    el.addEventListener('click', (e) => {
+      if (performance.now() - lastPointerFire < 450) return;
+      e.currentTarget.blur();
+      sound.unlock();
+      handler();
+    });
+  };
 
   document.querySelectorAll('.tech-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      btn.blur();
+    bindInstantTouchButton(btn, () => {
       if (!matchEngine) return;
-      sound.unlock();
       dispatchTech(isOnlineGuest() ? 'red' : 'blue', btn.dataset.tech);
     });
   });
 
   document.querySelectorAll('.util-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      btn.blur();
+    bindInstantTouchButton(btn, () => {
       if (!matchEngine) return;
-      sound.unlock();
       dispatchUtil(isOnlineGuest() ? 'red' : 'blue', btn.dataset.util);
     });
+  });
+
+  document.getElementById('btn-toggle-touch')?.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    touchGamepadActive = !touchGamepadActive;
+    syncTouchGamepadUI();
   });
 
   document.getElementById('btn-ivr').addEventListener('click', (e) => {
@@ -1734,24 +1781,39 @@ function updateTrainingTelemetryDOM() {
   `;
 }
 
-function bindHoldButton(elId, inputKey) {
+function bindHoldButton(elId, inputKey, onHoldChange) {
   const el = document.getElementById(elId);
-  const start = (e) => {
-    e.preventDefault();
+  if (!el) return;
+  const activePointers = new Set();
+
+  const update = (pressed) => {
     if (matchEngine) {
-      sound.unlock();
-      matchEngine.input[inputKey] = true;
-      el.classList.add('active');
+      onHoldChange(inputKey, pressed);
+    }
+    el.classList.toggle('active', pressed);
+  };
+
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    sound.unlock();
+    activePointers.add(e.pointerId);
+    try {
+      el.setPointerCapture?.(e.pointerId);
+    } catch {}
+    update(true);
+  });
+
+  const releasePointer = (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+    if (activePointers.size === 0) {
+      update(false);
     }
   };
-  const end = () => {
-    if (matchEngine) matchEngine.input[inputKey] = false;
-    el.classList.remove('active');
-  };
-  el.addEventListener('mousedown', start);
-  el.addEventListener('touchstart', start, { passive: false });
-  window.addEventListener('mouseup', end);
-  window.addEventListener('touchend', end);
+
+  el.addEventListener('pointerup', releasePointer);
+  el.addEventListener('pointercancel', releasePointer);
+  el.addEventListener('lostpointercapture', releasePointer);
 }
 
 function escapeHtml(str) {

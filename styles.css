@@ -16,6 +16,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -23,6 +24,8 @@ body {
   background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 45%, #f1f5f9 100%);
   color: var(--text-main);
   min-height: 100vh;
+  min-height: 100dvh;
+  touch-action: manipulation;
 }
 
 .arena-only-btn {
@@ -37,39 +40,39 @@ body.in-arena #main-nav {
   display: none;
 }
 
-@media (min-width: 921px) {
-  body.in-arena {
-    height: 100vh;
-    overflow: hidden;
-  }
+body.in-arena {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
 
-  body.in-arena #app {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
+body.in-arena #app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
 
-  body.in-arena .topbar {
-    padding: 6px 18px;
-    flex-shrink: 0;
-  }
+body.in-arena .topbar {
+  padding: 6px 16px;
+  flex-shrink: 0;
+}
 
-  body.in-arena .main-container {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    max-width: 1480px;
-    padding: 6px 14px 8px;
-    display: flex;
-    flex-direction: column;
-  }
+body.in-arena .main-container {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1480px;
+  padding: 6px 12px 8px;
+  display: flex;
+  flex-direction: column;
+}
 
-  body.in-arena #view-arena.active {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
+body.in-arena #view-arena.active {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .topbar {
@@ -123,6 +126,7 @@ body.in-arena #main-nav {
 
 .nav-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1035,14 +1039,17 @@ kbd {
   color: #0f172a;
   border: 1px solid rgba(148, 163, 184, 0.4);
   border-radius: 7px;
-  padding: 4px 6px;
+  padding: 5px 6px;
   cursor: pointer;
   font-weight: 700;
   font-size: 11.5px;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
 }
 
@@ -1087,6 +1094,36 @@ kbd {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.touch-toggle-btn {
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  color: #0369a1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.touch-toggle-btn.active {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+body.touch-gamepad .controls-dock .kbd-row {
+  display: none;
+}
+
+body.touch-gamepad .ctrl-btn,
+body.touch-gamepad .tech-btn {
+  min-height: 44px;
+  padding: 6px 5px;
+  font-size: 12px;
 }
 
 .training-panel {
@@ -1400,22 +1437,189 @@ kbd {
 }
 
 @media (max-width: 920px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .nav-btn {
+    padding: 6px 11px;
+    font-size: 13px;
+  }
   .map-layout,
   .profile-grid,
   .pvp-grid,
   .pvp-controls-summary,
   .tournament-grid,
-  .controls-main-grid,
   .controls-help-drawer,
   .control-schemes-grid,
   .training-telemetry {
     grid-template-columns: 1fr;
     height: auto;
   }
-  .tech-pad {
-    grid-template-columns: repeat(2, 1fr);
+  .controls-main-grid {
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+  }
+  body.in-arena .brand h1 .sub,
+  body.in-arena .player-pill {
+    display: none;
+  }
+  body.in-arena .brand h1 {
+    font-size: 15px;
   }
   .scoreboard {
+    grid-template-columns: 1fr 118px 1fr;
+  }
+  .sb-fighter {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  .sf-gauge-wrap {
+    width: 100%;
+    max-width: 130px;
+    height: 9px;
+  }
+  .sb-name {
+    font-size: 14px;
+  }
+  .sb-score {
+    font-size: 26px;
+    min-width: 34px;
+  }
+  .sb-clock {
+    font-size: 20px;
+  }
+  .sb-rule-pill {
+    font-size: 9px;
+    text-align: center;
+  }
+  .canvas-stage {
+    min-height: 170px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-container {
+    padding: 10px;
+  }
+  body.in-arena .topbar {
+    padding: 4px 10px;
+  }
+  body.in-arena .brand-badge {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+  body.in-arena .main-container {
+    padding: 4px 6px 6px;
+  }
+  .arena-wrapper {
+    gap: 5px;
+  }
+  .scoreboard {
+    grid-template-columns: 1fr 84px 1fr;
+  }
+  .sb-fighter {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .gamjeom-box {
+    display: none;
+  }
+  .ivr-btn {
+    font-size: 9.5px;
+    padding: 2px 5px;
+  }
+  .sb-name {
+    font-size: 12px;
+  }
+  .sb-tag {
+    font-size: 9.5px;
+  }
+  .sb-score {
+    font-size: 22px;
+    min-width: 26px;
+  }
+  .sb-clock {
+    font-size: 17px;
+  }
+  .sb-round {
+    font-size: 10px;
+  }
+  .sb-rule-pill {
+    display: none;
+  }
+  .training-panel {
+    flex-wrap: wrap;
+    padding: 4px 6px;
+  }
+  .training-modes {
+    flex-wrap: wrap;
+  }
+  .controls-dock {
+    padding: 5px 6px;
+  }
+  .controls-main-grid {
     grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .move-pad {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .tech-pad {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  body.touch-gamepad .ctrl-btn,
+  body.touch-gamepad .tech-btn {
+    min-height: 38px;
+    padding: 4px 2px;
+    font-size: 10.5px;
+  }
+  .tech-top {
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+  .world-map {
+    height: 330px;
+  }
+  .map-pin {
+    font-size: 10.5px;
+    padding: 4px 7px;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 960px) {
+  body.in-arena .brand {
+    display: none;
+  }
+  body.in-arena .topbar {
+    justify-content: flex-end;
+    padding: 3px 8px;
+  }
+  .arena-wrapper {
+    gap: 4px;
+  }
+  .canvas-stage {
+    min-height: 120px;
+  }
+  .controls-main-grid {
+    grid-template-columns: 1fr 1.85fr;
+    gap: 6px;
+  }
+  .tech-pad {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  body.touch-gamepad .ctrl-btn,
+  body.touch-gamepad .tech-btn {
+    min-height: 32px;
+    padding: 3px 4px;
+    font-size: 10.5px;
   }
 }
