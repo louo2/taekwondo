@@ -535,7 +535,7 @@ function computeAttackPose(f) {
 
 function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
   const sx = toScreenX(f.x);
-  const s = (f.appearance?.heightScale || 1.0) * (pxPerMeter / 84);
+  const s = (f.appearance?.heightScale || 1.0) * (pxPerMeter / 72);
   const dir = f.facing;
   const isBlue = f.side === 'blue';
   const sideColor = isBlue ? '#2563eb' : '#dc2626';
@@ -599,7 +599,7 @@ function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
   drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFlash, attackPose, false);
   ctx.restore();
 
-  drawFighterCalloutTag(ctx, f, sx, floorY - 176 * s, attackPose);
+  drawFighterCalloutTag(ctx, f, sx, floorY - 156 * s, attackPose);
 
   // Crisp lead-leg stance indicator on mat under fighter so switching stance is unmistakably clear!
   ctx.save();
@@ -616,65 +616,66 @@ function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
 
 function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFlash, attackPose, isGhost = false) {
   const bounce =
-    f.state === 'idle' || f.state === 'move' ? Math.sin(f.bouncePhase) * 3.5 * s : 0;
+    f.state === 'idle' || f.state === 'move' ? Math.sin(f.bouncePhase) * 2.8 * s : 0;
 
-  let hip = { x: 0, y: -68 * s + bounce };
+  // Cohesive ~3.3-heads-tall Q-version heroic Taekwondo rig
+  let hip = { x: 0, y: -52 * s + bounce };
   let bodyLean = 0;
   let torsoTurn = 1;
   const chestToCamera = (f.facing === 1 && f.leadLeg === 'left') || (f.facing === -1 && f.leadLeg === 'right');
 
   let plantLeg = {
-    knee: { x: -13 * s, y: -34 * s },
-    foot: { x: -24 * s, y: 0 },
+    knee: { x: -15 * s, y: -26 * s },
+    foot: { x: -27 * s, y: 0 },
   };
   let actionLeg = {
-    knee: { x: 17 * s, y: -34 * s },
-    foot: { x: 24 * s, y: 0 },
+    knee: { x: 18 * s, y: -26 * s },
+    foot: { x: 26 * s, y: 0 },
   };
 
+  // Authentic WT Taekwondo Ready Guard: both arms held forward!
   let backArm = {
-    elbow: { x: -8 * s, y: 18 * s },
-    hand: { x: 10 * s, y: 2 * s },
+    elbow: { x: 8 * s, y: 14 * s },
+    hand: { x: 24 * s, y: -4 * s },
   };
   let frontArm = {
-    elbow: { x: 14 * s, y: 18 * s },
-    hand: { x: 25 * s, y: -2 * s },
+    elbow: { x: 14 * s, y: 16 * s },
+    hand: { x: 32 * s, y: 1 * s },
   };
 
   let motionTrail = null;
 
   if (f.state === 'move') {
-    const stride = Math.sin(f.bouncePhase * 1.4) * 11 * s;
+    const stride = Math.sin(f.bouncePhase * 1.4) * 10 * s;
     plantLeg.foot.x -= stride;
     plantLeg.knee.x -= stride * 0.5;
     actionLeg.foot.x += stride;
     actionLeg.knee.x += stride * 0.5;
     bodyLean = 0.08;
   } else if (f.state === 'guard') {
-    hip.y += 5 * s;
+    hip.y += 4 * s;
     bodyLean = 0.1;
-    backArm = { elbow: { x: 10 * s, y: 10 * s }, hand: { x: 18 * s, y: -12 * s } };
-    frontArm = { elbow: { x: 16 * s, y: 16 * s }, hand: { x: 24 * s, y: -4 * s } };
+    backArm = { elbow: { x: 12 * s, y: 9 * s }, hand: { x: 21 * s, y: -11 * s } };
+    frontArm = { elbow: { x: 16 * s, y: 14 * s }, hand: { x: 27 * s, y: -4 * s } };
   } else if (f.state === 'lean_back') {
     hip.x = -8 * s;
     hip.y += 4 * s;
-    bodyLean = -0.46;
+    bodyLean = -0.44;
     actionLeg.foot.x = 18 * s;
-    frontArm = { elbow: { x: 6 * s, y: 14 * s }, hand: { x: 18 * s, y: -6 * s } };
+    frontArm = { elbow: { x: 7 * s, y: 13 * s }, hand: { x: 19 * s, y: -5 * s } };
   } else if (f.state === 'hitstun') {
-    bodyLean = -0.28;
+    bodyLean = -0.26;
     hip.x = -6 * s;
   } else if (f.state === 'feint') {
     hip.y -= 4 * s;
     bodyLean = -0.08;
-    plantLeg = { knee: { x: -6 * s, y: -36 * s }, foot: { x: -10 * s, y: 0 } };
-    actionLeg = { knee: { x: 26 * s, y: -74 * s }, foot: { x: 14 * s, y: -36 * s } };
+    plantLeg = { knee: { x: -6 * s, y: -28 * s }, foot: { x: -10 * s, y: 0 } };
+    actionLeg = { knee: { x: 26 * s, y: -58 * s }, foot: { x: 16 * s, y: -28 * s } };
   } else if (f.state === 'switch') {
-    // Scissor-hop stance switch animation: legs cross in mid-air!
     const swProg = 1 - f.stateTimer / 0.16;
     const cross = Math.cos(swProg * Math.PI);
-    plantLeg = { knee: { x: -12 * cross * s, y: -36 * s }, foot: { x: -20 * cross * s, y: -6 * s } };
-    actionLeg = { knee: { x: 14 * cross * s, y: -36 * s }, foot: { x: 20 * cross * s, y: -6 * s } };
+    plantLeg = { knee: { x: -12 * cross * s, y: -28 * s }, foot: { x: -20 * cross * s, y: -6 * s } };
+    actionLeg = { knee: { x: 14 * cross * s, y: -28 * s }, foot: { x: 20 * cross * s, y: -6 * s } };
     torsoTurn = chestToCamera ? 1 - (1 - swProg) * 0.6 : -1 + (1 - swProg) * 0.6;
   }
 
@@ -685,27 +686,27 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
     if (tech.id === 'punch') {
       const holdRetract = phase === 'recovery' ? easeOutCubic(Math.max(0, (p - 0.3) / 0.7)) : 0;
       const punchExt = phase === 'startup' ? p * 0.35 : phase === 'active' ? 1 : 1 - holdRetract;
-      hip.x = 12 * s * punchExt;
-      hip.y = (-68 + 8 * punchExt) * s;
-      bodyLean = 0.32 * punchExt;
+      hip.x = 10 * s * punchExt;
+      hip.y = (-52 + 4 * punchExt) * s;
+      bodyLean = 0.18 * punchExt;
       plantLeg = {
-        knee: { x: (-14 - 8 * punchExt) * s, y: -34 * s },
-        foot: { x: (-28 - 10 * punchExt) * s, y: 0 },
+        knee: { x: (-15 - 6 * punchExt) * s, y: -26 * s },
+        foot: { x: (-27 - 8 * punchExt) * s, y: 0 },
       };
       actionLeg = {
-        knee: { x: (24 + 10 * punchExt) * s, y: -36 * s },
-        foot: { x: (30 + 12 * punchExt) * s, y: 0 },
+        knee: { x: (18 + 8 * punchExt) * s, y: -26 * s },
+        foot: { x: (26 + 10 * punchExt) * s, y: 0 },
       };
       backArm = {
-        elbow: { x: lerp(-8 * s, 26 * s, punchExt), y: lerp(18 * s, 0, punchExt) },
-        hand: { x: lerp(10 * s, 70 * s, punchExt), y: lerp(2 * s, 0, punchExt) },
+        elbow: { x: lerp(8 * s, 22 * s, punchExt), y: lerp(14 * s, 2 * s, punchExt) },
+        hand: { x: lerp(24 * s, 46 * s, punchExt), y: lerp(-4 * s, 2 * s, punchExt) },
       };
       frontArm = {
-        elbow: { x: lerp(14 * s, -12 * s, punchExt), y: 18 * s },
-        hand: { x: lerp(24 * s, -2 * s, punchExt), y: lerp(-2 * s, 14 * s, punchExt) },
+        elbow: { x: lerp(14 * s, -8 * s, punchExt), y: lerp(16 * s, 14 * s, punchExt) },
+        hand: { x: lerp(32 * s, 6 * s, punchExt), y: lerp(1 * s, 10 * s, punchExt) },
       };
       if (phase === 'active' || (phase === 'recovery' && p < 0.45)) {
-        motionTrail = { type: 'line', x1: 24 * s, y1: hip.y - 42 * s, x2: 98 * s, y2: hip.y - 42 * s, color: '#facc15' };
+        motionTrail = { type: 'line', x1: 22 * s, y1: hip.y - 32 * s, x2: 58 * s, y2: hip.y - 32 * s, color: '#facc15' };
       }
     } else if (tech.id === 'cut_kick') {
       const chamberK = { x: 22 * s, y: hip.y - 16 * s };
@@ -719,8 +720,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       let leanAmt = 0;
 
       if (phase === 'startup') {
-        k = lerpPt({ x: 16 * s, y: -34 * s }, chamberK, e);
-        ft = lerpPt({ x: 22 * s, y: 0 }, chamberF, e);
+        k = lerpPt({ x: 18 * s, y: -26 * s }, chamberK, e);
+        ft = lerpPt({ x: 26 * s, y: 0 }, chamberF, e);
         leanAmt = -0.24 * e;
       } else if (phase === 'active') {
         const snap = Math.min(1, p * 2.4);
@@ -728,8 +729,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         ft = lerpPt(chamberF, fullF, snap);
         leanAmt = -0.45;
       } else {
-        k = lerpPt(fullK, { x: 16 * s, y: -34 * s }, holdRetract);
-        ft = lerpPt(fullF, { x: 22 * s, y: 0 }, holdRetract);
+        k = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        ft = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         leanAmt = -0.45 * (1 - holdRetract);
       }
 
@@ -751,8 +752,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = easeOutCubic(Math.max(0, (p - 0.3) / 0.7));
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 16 * s, y: -34 * s }, chamberK, e);
-        actionLeg.foot = lerpPt({ x: 22 * s, y: 0 }, chamberF, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, chamberK, e);
+        actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, chamberF, e);
         bodyLean = -0.22 * e;
       } else if (phase === 'active') {
         const whip = easeOutCubic(Math.min(1, p * 2.0));
@@ -760,8 +761,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt(chamberF, fullF, whip);
         bodyLean = -0.32;
       } else {
-        actionLeg.knee = lerpPt(fullK, { x: 16 * s, y: -34 * s }, holdRetract);
-        actionLeg.foot = lerpPt(fullF, { x: 22 * s, y: 0 }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.foot = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.32 * (1 - holdRetract);
       }
       plantLeg = { knee: { x: -10 * s, y: -35 * s }, foot: { x: -14 * s, y: 0 } };
@@ -778,8 +779,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const fullF2 = { x: 102 * s, y: hip.y - 24 * s };
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 16 * s, y: -34 * s }, { x: 34 * s, y: hip.y - 18 * s }, e);
-        actionLeg.foot = lerpPt({ x: 22 * s, y: 0 }, { x: -12 * s, y: hip.y - 12 * s }, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, { x: 34 * s, y: hip.y - 18 * s }, e);
+        actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, { x: -12 * s, y: hip.y - 12 * s }, e);
         bodyLean = -0.22 * e;
       } else if (phase === 'active') {
         bodyLean = -0.3;
@@ -798,8 +799,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
           motionTrail = { type: 'arc', cx: 14 * s, cy: hip.y - 22 * s, r: 88 * s, a1: 0.4, a2: -0.45, color: '#38bdf8' };
         }
       } else {
-        actionLeg.knee = lerpPt(fullK2, { x: 16 * s, y: -34 * s }, holdRetract);
-        actionLeg.foot = lerpPt(fullF2, { x: 22 * s, y: 0 }, holdRetract);
+        actionLeg.knee = lerpPt(fullK2, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.foot = lerpPt(fullF2, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.3 * (1 - holdRetract);
       }
       backArm = { elbow: { x: -16 * s, y: 18 * s }, hand: { x: -24 * s, y: 4 * s } };
@@ -811,8 +812,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = easeOutCubic(Math.max(0, (p - 0.3) / 0.7));
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 16 * s, y: -34 * s }, chamberK, e);
-        actionLeg.foot = lerpPt({ x: 22 * s, y: 0 }, chamberF, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, chamberK, e);
+        actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, chamberF, e);
         bodyLean = -0.36 * e;
       } else if (phase === 'active') {
         const snap = easeOutCubic(Math.min(1, p * 2.0));
@@ -820,8 +821,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt(chamberF, fullF, snap);
         bodyLean = -0.52;
       } else {
-        actionLeg.knee = lerpPt(fullK, { x: 16 * s, y: -34 * s }, holdRetract);
-        actionLeg.foot = lerpPt(fullF, { x: 22 * s, y: 0 }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.foot = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.52 * (1 - holdRetract);
       }
       hip.x = -8 * s;
@@ -839,8 +840,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = easeOutCubic(Math.max(0, (p - 0.32) / 0.68));
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 16 * s, y: -34 * s }, peakK, e);
-        actionLeg.foot = lerpPt({ x: 22 * s, y: 0 }, peakF, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, peakK, e);
+        actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, peakF, e);
         bodyLean = -0.44 * e;
       } else if (phase === 'active') {
         const slam = easeOutCubic(Math.min(1, p * 2.0));
@@ -848,8 +849,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt(peakF, chopF, slam);
         bodyLean = lerp(-0.44, -0.22, slam);
       } else {
-        actionLeg.knee = lerpPt(chopK, { x: 16 * s, y: -34 * s }, holdRetract);
-        actionLeg.foot = lerpPt(chopF, { x: 22 * s, y: 0 }, holdRetract);
+        actionLeg.knee = lerpPt(chopK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.foot = lerpPt(chopF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.22 * (1 - holdRetract);
       }
       hip.x = -4 * s;
@@ -867,8 +868,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = easeOutCubic(Math.max(0, (p - 0.3) / 0.7));
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 16 * s, y: -34 * s }, outK, e);
-        actionLeg.foot = lerpPt({ x: 22 * s, y: 0 }, outF, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, outK, e);
+        actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, outF, e);
         bodyLean = -0.42 * e;
       } else if (phase === 'active') {
         const snap = easeOutCubic(Math.min(1, p * 1.9));
@@ -876,8 +877,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt(outF, hookF, snap);
         bodyLean = -0.48;
       } else {
-        actionLeg.knee = lerpPt(hookK, { x: 16 * s, y: -34 * s }, holdRetract);
-        actionLeg.foot = lerpPt(hookF, { x: 22 * s, y: 0 }, holdRetract);
+        actionLeg.knee = lerpPt(hookK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.foot = lerpPt(hookF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.48 * (1 - holdRetract);
       }
       hip.x = -6 * s;
@@ -896,8 +897,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
 
       if (phase === 'startup') {
         torsoTurn = lerp(1, -1, e);
-        actionLeg.knee = lerpPt({ x: -12 * s, y: -34 * s }, chamberK, e);
-        actionLeg.foot = lerpPt({ x: -22 * s, y: 0 }, chamberF, e);
+        actionLeg.knee = lerpPt({ x: -15 * s, y: -26 * s }, chamberK, e);
+        actionLeg.foot = lerpPt({ x: -27 * s, y: 0 }, chamberF, e);
         bodyLean = -0.34 * e;
       } else if (phase === 'active') {
         torsoTurn = -1;
@@ -907,8 +908,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         bodyLean = -0.48;
       } else {
         torsoTurn = lerp(-1, 1, holdRetract);
-        actionLeg.knee = lerpPt(fullK, { x: -12 * s, y: -34 * s }, holdRetract);
-        actionLeg.foot = lerpPt(fullF, { x: -22 * s, y: 0 }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: -15 * s, y: -26 * s }, holdRetract);
+        actionLeg.foot = lerpPt(fullF, { x: -27 * s, y: 0 }, holdRetract);
         bodyLean = -0.48 * (1 - holdRetract);
       }
 
@@ -932,8 +933,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const fullK = { x: 48 * s, y: hip.y - 16 * s };
       const fullF = { x: 102 * s, y: hip.y - 22 * s };
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 16 * s, y: -34 * s }, { x: 30 * s, y: hip.y - 14 * s }, e);
-        actionLeg.foot = lerpPt({ x: 22 * s, y: 0 }, { x: -14 * s, y: hip.y - 8 * s }, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, { x: 30 * s, y: hip.y - 14 * s }, e);
+        actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, { x: -14 * s, y: hip.y - 8 * s }, e);
         bodyLean = -0.2 * e;
       } else if (phase === 'active') {
         const whip = easeOutCubic(Math.min(1, p * 2.0));
@@ -941,8 +942,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt({ x: -14 * s, y: hip.y - 8 * s }, fullF, whip);
         bodyLean = -0.34;
       } else {
-        actionLeg.knee = lerpPt(fullK, { x: 16 * s, y: -34 * s }, holdRetract);
-        actionLeg.foot = lerpPt(fullF, { x: 22 * s, y: 0 }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.foot = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.34 * (1 - holdRetract);
       }
 
@@ -962,8 +963,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const fullK = { x: 42 * s, y: hip.y - 46 * s };
       const fullF = { x: 96 * s, y: hip.y - 82 * s };
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 16 * s, y: -34 * s }, { x: 24 * s, y: hip.y - 34 * s }, e);
-        actionLeg.foot = lerpPt({ x: 22 * s, y: 0 }, { x: -16 * s, y: hip.y - 16 * s }, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, { x: 24 * s, y: hip.y - 34 * s }, e);
+        actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, { x: -16 * s, y: hip.y - 16 * s }, e);
         bodyLean = -0.28 * e;
       } else if (phase === 'active') {
         const whip = easeOutCubic(Math.min(1, p * 2.0));
@@ -971,8 +972,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt({ x: -16 * s, y: hip.y - 16 * s }, fullF, whip);
         bodyLean = -0.46;
       } else {
-        actionLeg.knee = lerpPt(fullK, { x: 16 * s, y: -34 * s }, holdRetract);
-        actionLeg.foot = lerpPt(fullF, { x: 22 * s, y: 0 }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.foot = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.46 * (1 - holdRetract);
       }
 
@@ -1013,56 +1014,59 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
     ctx.restore();
   }
 
-  const shoulderAnchorX = hip.x + Math.sin(bodyLean) * 44 * s;
-  const shoulderAnchorY = hip.y - Math.cos(bodyLean) * 44 * s;
+  const shoulderAnchorX = hip.x + Math.sin(bodyLean) * 35 * s;
+  const shoulderAnchorY = hip.y - Math.cos(bodyLean) * 35 * s;
 
   // Determine which leg renders in background vs foreground based on stance (leadLeg)!
   const isAttacking = Boolean(attackPose);
   const swapLegDepth = !isAttacking && !chestToCamera;
   const isKick = Boolean(attackPose && attackPose.tech.id !== 'punch');
+  const rawSkin = f.appearance?.skin;
+  const skinColor = !rawSkin || rawSkin === '#cbd5e1' ? '#f4c7a5' : rawSkin;
+  const skinShadow = '#df9f79';
+  const inkStroke = '#2b211c';
+  const isBlueSide = f.side === 'blue';
+  const gearLight = isBlueSide ? '#60a5fa' : '#f87171';
 
-  // 1. Background Leg
+  // 1. Background Leg (sculpted Dobok trousers + padded foot)
   if (swapLegDepth) {
-    drawCelLimb(ctx, hip.x, hip.y, actionLeg.knee.x, actionLeg.knee.y, actionLeg.foot.x, actionLeg.foot.y, 14 * s, '#cbd5e1', '#94a3b8', sideColor, false);
-    drawStanceFoot(ctx, actionLeg.foot, s, sideColor);
+    drawDobokLimb(ctx, hip.x, hip.y, actionLeg.knee.x, actionLeg.knee.y, actionLeg.foot.x, actionLeg.foot.y, 16 * s, '#dce5f2', '#b8c6db', inkStroke);
+    drawStanceFoot(ctx, actionLeg.foot, s, sideColor, skinColor);
   } else {
-    drawCelLimb(ctx, hip.x, hip.y, plantLeg.knee.x, plantLeg.knee.y, plantLeg.foot.x, plantLeg.foot.y, 14 * s, '#cbd5e1', '#94a3b8', sideColor, false);
-    drawStanceFoot(ctx, plantLeg.foot, s, sideColor);
+    drawDobokLimb(ctx, hip.x, hip.y, plantLeg.knee.x, plantLeg.knee.y, plantLeg.foot.x, plantLeg.foot.y, 16 * s, '#dce5f2', '#b8c6db', inkStroke);
+    drawStanceFoot(ctx, plantLeg.foot, s, sideColor, skinColor);
   }
 
-  // Back Arm behind torso (with real contoured fist!)
-  if (attackPose?.tech.id !== 'punch') {
-    drawCelLimb(
-      ctx,
-      shoulderAnchorX,
-      shoulderAnchorY,
-      shoulderAnchorX + backArm.elbow.x,
-      shoulderAnchorY + backArm.elbow.y,
-      shoulderAnchorX + backArm.hand.x,
-      shoulderAnchorY + backArm.hand.y,
-      8.5 * s,
-      '#cbd5e1',
-      '#94a3b8',
-      '#64748b',
-      false
-    );
-    drawFistHand(
-      ctx,
-      shoulderAnchorX + backArm.elbow.x,
-      shoulderAnchorY + backArm.elbow.y,
-      shoulderAnchorX + backArm.hand.x,
-      shoulderAnchorY + backArm.hand.y,
-      s,
-      f.appearance?.skin || '#f0c8a8'
-    );
-  }
+  // Back Arm behind torso (draw chambered guard arm during punch so both hands stay visible!)
+  const rearArmPose = attackPose?.tech.id === 'punch' ? frontArm : backArm;
+  drawDobokLimb(
+    ctx,
+    shoulderAnchorX,
+    shoulderAnchorY,
+    shoulderAnchorX + rearArmPose.elbow.x,
+    shoulderAnchorY + rearArmPose.elbow.y,
+    shoulderAnchorX + rearArmPose.hand.x,
+    shoulderAnchorY + rearArmPose.hand.y,
+    10 * s,
+    '#dce5f2',
+    '#b8c6db',
+    inkStroke
+  );
+  drawFistHand(
+    ctx,
+    shoulderAnchorX + rearArmPose.elbow.x,
+    shoulderAnchorY + rearArmPose.elbow.y,
+    shoulderAnchorX + rearArmPose.hand.x,
+    shoulderAnchorY + rearArmPose.hand.y,
+    s,
+    skinColor
+  );
 
-  // 2. Cel-Shaded Torso, Hogu, Fluttering Belt & Detailed Headgear
+  // 2. Sculpted Soft-Shaded Torso, WT Electronic Hogu, Black Belt & Headgear Hero Head
   ctx.save();
   ctx.translate(hip.x, hip.y);
   ctx.rotate(bodyLean);
 
-  // In non-spin states, show chest when chestToCamera=true, or 3/4 back-hogu view when chestToCamera=false!
   const effectiveTorsoTurn = isAttacking || f.state === 'switch' ? torsoTurn : chestToCamera ? 1 : -0.88;
   const turnScaleX = Math.max(0.28, Math.abs(effectiveTorsoTurn)) * Math.sign(effectiveTorsoTurn || 1);
   const hoguBackView = effectiveTorsoTurn < 0;
@@ -1071,209 +1075,371 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   ctx.save();
   ctx.scale(turnScaleX, 1);
 
-  const shoulderY = -54 * s;
+  const shoulderY = -43 * s;
 
-  // Clean Athletic Dobok Jacket + Flared Skirt Hem with ink outline & cel shadow
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#1e1b18';
-  ctx.lineWidth = 2.2 * s;
+  // Soft-shaded Crisp White Taekwondo Dobok Jacket + Flared Skirt Hem
+  const dobokGrad = ctx.createLinearGradient(-18 * s, shoulderY, 18 * s, 12 * s);
+  dobokGrad.addColorStop(0, '#dbe4f0');
+  dobokGrad.addColorStop(0.45, '#ffffff');
+  dobokGrad.addColorStop(1, '#e8eff7');
+  ctx.fillStyle = dobokGrad;
+  ctx.strokeStyle = inkStroke;
+  ctx.lineWidth = 1.9 * s;
   ctx.beginPath();
-  ctx.moveTo(-14 * s, shoulderY + 3 * s);
-  ctx.quadraticCurveTo(0, shoulderY - 2 * s, 14 * s, shoulderY + 3 * s);
-  ctx.lineTo(13.5 * s, -4 * s);
-  ctx.lineTo(16 * s, 12 * s);
-  ctx.lineTo(-16 * s, 12 * s);
-  ctx.lineTo(-13.5 * s, -4 * s);
+  ctx.moveTo(-16.5 * s, shoulderY + 3 * s);
+  ctx.quadraticCurveTo(0, shoulderY - 3 * s, 16.5 * s, shoulderY + 3 * s);
+  ctx.lineTo(15.5 * s, -2 * s);
+  ctx.quadraticCurveTo(19 * s, 6 * s, 19.5 * s, 13 * s);
+  ctx.quadraticCurveTo(0, 14.5 * s, -19.5 * s, 13 * s);
+  ctx.quadraticCurveTo(-18 * s, 6 * s, -15.5 * s, -2 * s);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(-13.5 * s, shoulderY + 4 * s, 7 * s, 48 * s);
   ctx.stroke();
 
   if (!hoguBackView) {
-    ctx.strokeStyle = f.appearance?.dobokTrim || '#111827';
+    // Crisp Taekwondo V-Neck Trim
+    ctx.strokeStyle = f.appearance?.dobokTrim || '#1e293b';
     ctx.lineWidth = 2.8 * s;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(-6 * s, shoulderY + 1);
-    ctx.lineTo(3 * s, shoulderY + 16 * s);
-    ctx.lineTo(9 * s, shoulderY + 1);
+    ctx.moveTo(-7.5 * s, shoulderY + 0.5 * s);
+    ctx.lineTo(2 * s, shoulderY + 12 * s);
+    ctx.lineTo(10 * s, shoulderY + 0.5 * s);
     ctx.stroke();
   }
 
-  // Electronic Hogu (Contoured Chest Armor with Horizontal Rib Stripes)
-  ctx.fillStyle = hitFlash > 0.1 ? '#ffffff' : sideColor;
-  ctx.strokeStyle = '#1e1b18';
-  ctx.lineWidth = 2.2 * s;
+  // Fitted 3D-Shaded WT Electronic Hogu (with White Upper Rim + Geometric PSS Panels)
+  const hoguGrad = ctx.createLinearGradient(-18 * s, shoulderY + 6 * s, 18 * s, shoulderY + 40 * s);
+  if (hitFlash > 0.1) {
+    hoguGrad.addColorStop(0, '#ffffff');
+    hoguGrad.addColorStop(1, '#e0f2fe');
+  } else {
+    hoguGrad.addColorStop(0, sideDark);
+    hoguGrad.addColorStop(0.38, sideColor);
+    hoguGrad.addColorStop(0.75, gearLight);
+    hoguGrad.addColorStop(1, sideColor);
+  }
+  ctx.fillStyle = hoguGrad;
+  ctx.strokeStyle = inkStroke;
+  ctx.lineWidth = 1.9 * s;
   ctx.beginPath();
-  ctx.roundRect(-16 * s, shoulderY + 9 * s, 32 * s, 38 * s, 6 * s);
+  ctx.roundRect(-17 * s, shoulderY + 6 * s, 34 * s, 34 * s, 8 * s);
   ctx.fill();
   ctx.stroke();
+
+  if (hitFlash <= 0.1) {
+    // Smooth white WT upper shoulder/collar binding arc
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(-15.5 * s, shoulderY + 6.8 * s, 31 * s, 4.5 * s, 2.5 * s);
+    ctx.fill();
+    ctx.fillStyle = sideColor;
+    ctx.beginPath();
+    ctx.arc(1.5 * s, shoulderY + 5.5 * s, 7.2 * s, 0, Math.PI);
+    ctx.fill();
+  }
 
   if (hoguBackView) {
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.4 * s;
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.3 * s;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-7 * s, shoulderY + 14 * s);
-    ctx.lineTo(7 * s, shoulderY + 26 * s);
-    ctx.moveTo(7 * s, shoulderY + 14 * s);
-    ctx.lineTo(-7 * s, shoulderY + 26 * s);
-    ctx.moveTo(-7 * s, shoulderY + 28 * s);
-    ctx.lineTo(7 * s, shoulderY + 40 * s);
+    ctx.moveTo(-6.5 * s, shoulderY + 13 * s);
+    ctx.lineTo(6.5 * s, shoulderY + 24 * s);
+    ctx.moveTo(6.5 * s, shoulderY + 13 * s);
+    ctx.lineTo(-6.5 * s, shoulderY + 24 * s);
+    ctx.moveTo(-6.5 * s, shoulderY + 26 * s);
+    ctx.lineTo(6.5 * s, shoulderY + 36 * s);
     ctx.stroke();
   } else {
-    ctx.fillStyle = hitFlash > 0.1 ? '#fff' : sideDark;
-    ctx.fillRect(-15 * s, shoulderY + 12 * s, 7.5 * s, 32 * s);
-    // Clean horizontal rib highlight bars
-    ctx.fillStyle = hitFlash > 0.1 ? '#38bdf8' : 'rgba(255, 255, 255, 0.34)';
-    ctx.fillRect(-5 * s, shoulderY + 15 * s, 18 * s, 4 * s);
-    ctx.fillRect(-5 * s, shoulderY + 23 * s, 18 * s, 4 * s);
-    ctx.fillRect(1 * s, shoulderY + 31 * s, 12 * s, 5 * s);
-  }
-
-  // Full Waist Belt Wrap + Neat Knot + Dual Natural Flowing Tails
-  const beltColor = f.belt.includes('藍') ? '#2563eb' : '#18181b';
-  if (!isGhost) {
-    const tailWave = Math.sin(f.bouncePhase * 1.5) * 2.5 * s - Math.max(-7, Math.min(7, f.vx * 2.2)) * s;
-    const beltAnchorX = hoguBackView ? -4 * s : 4 * s;
-    const tails = hoguBackView
-      ? [{ dx: -2 * s, len: 17 * s, w: 3.8 * s }]
-      : [
-          { dx: -4.5 * s, len: 19 * s, w: 4.0 * s },
-          { dx: 1.5 * s, len: 17.5 * s, w: 4.0 * s },
-        ];
-    for (const t of tails) {
-      ctx.fillStyle = beltColor;
-      ctx.strokeStyle = '#1e1b18';
-      ctx.lineWidth = 1.5 * s;
-      ctx.beginPath();
-      ctx.moveTo(beltAnchorX, -2 * s);
-      ctx.quadraticCurveTo(beltAnchorX + t.dx * 0.5 + tailWave * 0.4, 7 * s, beltAnchorX + t.dx + tailWave, -2 * s + t.len);
-      ctx.lineTo(beltAnchorX + t.dx + t.w + tailWave, -2 * s + t.len);
-      ctx.quadraticCurveTo(beltAnchorX + t.dx * 0.5 + t.w * 0.8 + tailWave * 0.4, 7 * s, beltAnchorX + t.w * 0.7, -2 * s);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-  }
-
-  ctx.fillStyle = beltColor;
-  ctx.strokeStyle = '#1e1b18';
-  ctx.lineWidth = 1.8 * s;
-  ctx.beginPath();
-  ctx.roundRect(-15.5 * s, -7 * s, 31 * s, 6.5 * s, 2 * s);
-  ctx.fill();
-  ctx.stroke();
-  if (!isGhost && !hoguBackView) {
+    // Sleek geometric PSS sensor lines (cleanly matching concept art!)
+    ctx.strokeStyle = hitFlash > 0.1 ? '#38bdf8' : 'rgba(255, 255, 255, 0.36)';
+    ctx.lineWidth = 1.3 * s;
     ctx.beginPath();
-    ctx.roundRect(1.5 * s, -7.8 * s, 6 * s, 7.5 * s, 2 * s);
-    ctx.fill();
+    ctx.roundRect(-6 * s, shoulderY + 14.5 * s, 20 * s, 20 * s, 4 * s);
+    ctx.moveTo(-6 * s, shoulderY + 24 * s);
+    ctx.lineTo(14 * s, shoulderY + 24 * s);
+    ctx.moveTo(4 * s, shoulderY + 14.5 * s);
+    ctx.lineTo(4 * s, shoulderY + 34.5 * s);
     ctx.stroke();
   }
 
-  ctx.restore(); // undo turnScaleX on torso so Head always faces opponent unless spinning!
+  // Sculpted Waist Belt Wrap on torso (knot + tails drawn cleanly over hip after foreground leg!)
+  const beltDark = f.belt.includes('藍') ? '#1e3a8a' : '#111827';
+  const beltMid = f.belt.includes('藍') ? '#2563eb' : '#27272a';
+  const beltGrad = ctx.createLinearGradient(-16 * s, -7 * s, 16 * s, 0);
+  beltGrad.addColorStop(0, beltDark);
+  beltGrad.addColorStop(0.5, beltMid);
+  beltGrad.addColorStop(1, beltDark);
+  ctx.fillStyle = beltGrad;
+  ctx.strokeStyle = inkStroke;
+  ctx.lineWidth = 1.6 * s;
+  ctx.beginPath();
+  ctx.roundRect(-16.5 * s, -6.5 * s, 33 * s, 6.2 * s, 3 * s);
+  ctx.fill();
+  ctx.stroke();
 
-  // Friendly Clean Illustrated Face & Plush WT Headgear (with Forehead Vent Strap!)
+  ctx.restore(); // undo turnScaleX on torso so Head stays clean & expressive!
+
+  // 3. Q-Version Expressive Head + WT Olympic Sparring Headgear + Swept Forehead Bangs
   ctx.save();
   const headScaleX = isAttacking ? turnScaleX : 1;
   ctx.scale(headScaleX, 1);
-  const headY = shoulderY - 16 * s;
-  const skinColor = f.appearance?.skin || '#f4cbb0';
-  const hairColor = f.appearance?.hair || '#1e293b';
+  const headY = shoulderY - 23 * s;
+  const hairColor = '#1c1e24';
+  const hairHighlight = '#3f4451';
 
-  // Neck
-  ctx.fillStyle = skinColor;
-  ctx.strokeStyle = '#1e1b18';
-  ctx.lineWidth = 1.8 * s;
-  ctx.fillRect(-4 * s, shoulderY - 7 * s, 8.5 * s, 10 * s);
-  ctx.strokeRect(-4 * s, shoulderY - 7 * s, 8.5 * s, 10 * s);
+  // Soft shaded neck
+  const neckGrad = ctx.createLinearGradient(0, shoulderY - 6 * s, 0, shoulderY + 3 * s);
+  neckGrad.addColorStop(0, skinShadow);
+  neckGrad.addColorStop(1, skinColor);
+  ctx.fillStyle = neckGrad;
+  ctx.strokeStyle = inkStroke;
+  ctx.lineWidth = 1.6 * s;
+  ctx.fillRect(-5.2 * s, shoulderY - 6 * s, 10.4 * s, 9 * s);
+  ctx.strokeRect(-5.2 * s, shoulderY - 6 * s, 10.4 * s, 9 * s);
 
-  // Smooth Rounded Head
-  ctx.fillStyle = headTurnedAway ? sideColor : skinColor;
-  ctx.strokeStyle = '#1e1b18';
-  ctx.lineWidth = 2 * s;
-  ctx.beginPath();
-  ctx.arc(2 * s, headY, 12.8 * s, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  if (!headTurnedAway) {
-    // Classic clean brow & eye (same as earlier version)
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(6 * s, headY - 3 * s, 6 * s, 2.3 * s);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(8 * s, headY, 3 * s, 2.3 * s);
-
-    // Subtle temple hair peeking out of helmet
-    ctx.fillStyle = hairColor;
-    ctx.beginPath();
-    ctx.arc(-1.5 * s, headY - 4.5 * s, 3.2 * s, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Nape hair under helmet
-  ctx.fillStyle = hairColor;
-  ctx.beginPath();
-  ctx.arc(-9 * s, headY + 8 * s, 3.2 * s, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Smooth WT Headgear with Forehead Vent Strap & Contoured Ear Cup
-  ctx.fillStyle = hitFlash > 0.1 ? '#ffffff' : sideColor;
-  ctx.strokeStyle = '#1e1b18';
-  ctx.lineWidth = 2.1 * s;
   if (headTurnedAway) {
+    // Back of WT headgear + nape hair when spinning away
+    const backHGrad = ctx.createRadialGradient(-4 * s, headY - 8 * s, 4 * s, 0, headY, 26 * s);
+    backHGrad.addColorStop(0, gearLight);
+    backHGrad.addColorStop(0.55, sideColor);
+    backHGrad.addColorStop(1, sideDark);
+    ctx.fillStyle = hitFlash > 0.1 ? '#ffffff' : backHGrad;
+    ctx.strokeStyle = inkStroke;
+    ctx.lineWidth = 2.0 * s;
     ctx.beginPath();
-    ctx.arc(0, headY - 2 * s, 14.2 * s, 0, Math.PI * 2);
+    ctx.arc(0, headY - 1 * s, 24.5 * s, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-  } else {
-    // Upper crown dome
+
+    ctx.fillStyle = hairColor;
     ctx.beginPath();
-    ctx.arc(0, headY - 2.5 * s, 14.4 * s, Math.PI * 0.85, Math.PI * 2.02);
-    ctx.quadraticCurveTo(5 * s, headY - 6 * s, -2 * s, headY - 5 * s);
-    ctx.quadraticCurveTo(-2 * s, headY + 3 * s, -3 * s, headY + 10 * s);
-    ctx.quadraticCurveTo(-13.5 * s, headY + 11 * s, -14.2 * s, headY + 1 * s);
+    ctx.arc(0, headY + 18 * s, 8 * s, Math.PI, 0, true);
+    ctx.fill();
+  } else {
+    // Volumetric Soft-Shaded Q-Version Face (22.5 * s rounded anime chibi proportions!)
+    const faceGrad = ctx.createRadialGradient(7 * s, headY - 3 * s, 3 * s, 2 * s, headY + 2 * s, 24 * s);
+    faceGrad.addColorStop(0, '#fde5d2');
+    faceGrad.addColorStop(0.65, skinColor);
+    faceGrad.addColorStop(1, skinShadow);
+    ctx.fillStyle = hitFlash > 0.1 ? '#ffffff' : faceGrad;
+    ctx.strokeStyle = inkStroke;
+    ctx.lineWidth = 1.8 * s;
+    ctx.beginPath();
+    ctx.ellipse(2.5 * s, headY + 2 * s, 21 * s, 19.5 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 3/4 Perspective Cute Q-Style Eyes (centered cleanly inside headgear opening)
+    const eyes = [
+      { ex: 5.0 * s, ey: headY + 2.8 * s, rx: 3.5 * s, ry: 4.0 * s, browX1: 0.6 * s, browX2: 9.0 * s },
+      { ex: 16.0 * s, ey: headY + 2.6 * s, rx: 2.8 * s, ry: 3.8 * s, browX1: 12.8 * s, browX2: 19.0 * s },
+    ];
+    for (const eye of eyes) {
+      // Determined Q-style Eyebrow
+      ctx.strokeStyle = '#3b2112';
+      ctx.lineWidth = 2.2 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(eye.browX1, eye.ey - 7.2 * s);
+      ctx.quadraticCurveTo((eye.browX1 + eye.browX2) * 0.5, eye.ey - 9.4 * s, eye.browX2, eye.ey - 7.0 * s);
+      ctx.stroke();
+
+      // Sclera base
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(eye.ex, eye.ey, eye.rx, eye.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rich Warm Dark-Brown Iris
+      const irisGrad = ctx.createRadialGradient(eye.ex + 0.4 * s, eye.ey - 0.4 * s, 0.4 * s, eye.ex + 0.4 * s, eye.ey + 0.2 * s, eye.rx * 0.9);
+      irisGrad.addColorStop(0, '#6e3a1e');
+      irisGrad.addColorStop(0.65, '#3b1d0d');
+      irisGrad.addColorStop(1, '#1e0e06');
+      ctx.fillStyle = irisGrad;
+      ctx.beginPath();
+      ctx.ellipse(eye.ex + 0.4 * s, eye.ey + 0.3 * s, eye.rx * 0.80, eye.ry * 0.82, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp Dark Upper Lash Line
+      ctx.strokeStyle = '#1f1109';
+      ctx.lineWidth = 2.0 * s;
+      ctx.beginPath();
+      ctx.ellipse(eye.ex, eye.ey, eye.rx, eye.ry, 0, Math.PI * 1.1, Math.PI * 1.92);
+      ctx.stroke();
+
+      // Dual Anime Catchlights
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(eye.ex - eye.rx * 0.2, eye.ey - eye.ry * 0.3, eye.rx * 0.32, 0, Math.PI * 2);
+      ctx.arc(eye.ex + eye.rx * 0.24, eye.ey + eye.ry * 0.35, eye.rx * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle nose dot & warm confident smile
+    ctx.fillStyle = 'rgba(180, 95, 58, 0.42)';
+    ctx.beginPath();
+    ctx.arc(12.2 * s, headY + 6.4 * s, 1.0 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1.5 * s;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(8.0 * s, headY + 11.0 * s);
+    ctx.quadraticCurveTo(11.2 * s, headY + 13.0 * s, 14.2 * s, headY + 10.4 * s);
+    ctx.stroke();
+
+    // Clean Swept Chestnut Bangs tucked neatly below the WT Headgear brow
+    const hairGrad = ctx.createLinearGradient(-3 * s, headY - 14 * s, 17 * s, headY - 4 * s);
+    hairGrad.addColorStop(0, hairColor);
+    hairGrad.addColorStop(0.55, hairHighlight);
+    hairGrad.addColorStop(1, hairColor);
+    ctx.fillStyle = hairGrad;
+    ctx.strokeStyle = inkStroke;
+    ctx.lineWidth = 1.4 * s;
+    ctx.beginPath();
+    ctx.moveTo(-6 * s, headY - 9.5 * s);
+    ctx.quadraticCurveTo(6 * s, headY - 15.5 * s, 19 * s, headY - 8.5 * s);
+    ctx.quadraticCurveTo(14.5 * s, headY - 5 * s, 9.5 * s, headY - 8.2 * s);
+    ctx.quadraticCurveTo(5 * s, headY - 4 * s, 0.5 * s, headY - 8 * s);
+    ctx.quadraticCurveTo(-3 * s, headY - 4.5 * s, -6 * s, headY - 9.5 * s);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Signature dark forehead vent band across brow of headgear!
-    ctx.fillStyle = '#1e1b18';
+    // Nape hair peeking neatly under back of headgear
+    ctx.fillStyle = hairColor;
     ctx.beginPath();
-    ctx.roundRect(1 * s, headY - 11.2 * s, 9.5 * s, 3.2 * s, 1.4 * s);
+    ctx.arc(-13.5 * s, headY + 14.5 * s, 4.2 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Sculpted 3D-Shaded WT Olympic Sparring Headgear (Blue/Red Plush Foam Helmet)
+    const helmGrad = ctx.createRadialGradient(-3 * s, headY - 11 * s, 4 * s, 0, headY - 2 * s, 26 * s);
+    if (hitFlash > 0.1) {
+      helmGrad.addColorStop(0, '#ffffff');
+      helmGrad.addColorStop(1, '#e0f2fe');
+    } else {
+      helmGrad.addColorStop(0, gearLight);
+      helmGrad.addColorStop(0.55, sideColor);
+      helmGrad.addColorStop(1, sideDark);
+    }
+    ctx.fillStyle = helmGrad;
+    ctx.strokeStyle = inkStroke;
+    ctx.lineWidth = 2.0 * s;
+
+    ctx.beginPath();
+    // Outer headgear dome
+    ctx.arc(-0.5 * s, headY - 2 * s, 24 * s, Math.PI * 0.78, Math.PI * 1.94);
+    // Smooth brow rim curving over bangs
+    ctx.quadraticCurveTo(12 * s, headY - 14.5 * s, -2 * s, headY - 12.5 * s);
+    // Cheek protector & ear guard framing the face cleanly
+    ctx.quadraticCurveTo(-4 * s, headY - 5 * s, -3 * s, headY + 4 * s);
+    ctx.quadraticCurveTo(-2.5 * s, headY + 13.5 * s, -7.5 * s, headY + 16.5 * s);
+    ctx.quadraticCurveTo(-18.5 * s, headY + 16.5 * s, -22.5 * s, headY + 8 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Contoured Ear-Cup Recess & Cushion Trim
+    ctx.fillStyle = hitFlash > 0.1 ? '#cbd5e1' : sideDark;
+    ctx.strokeStyle = inkStroke;
+    ctx.lineWidth = 1.4 * s;
+    ctx.beginPath();
+    ctx.ellipse(-12.2 * s, headY + 3.5 * s, 5.0 * s, 6.0 * s, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = sideColor;
+    ctx.beginPath();
+    ctx.ellipse(-12.2 * s, headY + 3.5 * s, 2.4 * s, 3.0 * s, -0.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ear-hole cutout
-    ctx.fillStyle = sideDark;
+    // Top Vent Cutouts & Soft Glossy Foam Highlight
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
     ctx.beginPath();
-    ctx.arc(-8.2 * s, headY + 2 * s, 2.8 * s, 0, Math.PI * 2);
+    ctx.roundRect(-2 * s, headY - 21.5 * s, 9 * s, 3.2 * s, 1.6 * s);
     ctx.fill();
 
-    // Soft glossy foam highlight
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
-    ctx.lineWidth = 1.8 * s;
+    ctx.lineWidth = 2.2 * s;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(-1 * s, headY - 2.5 * s, 10.8 * s, Math.PI * 1.18, Math.PI * 1.65);
+    ctx.arc(-1 * s, headY - 3 * s, 19.2 * s, Math.PI * 1.15, Math.PI * 1.62);
+    ctx.stroke();
+
+    // Snug chin strap hugging the lower jaw
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.2 * s;
+    ctx.beginPath();
+    ctx.moveTo(-4.5 * s, headY + 15.5 * s);
+    ctx.quadraticCurveTo(2.5 * s, headY + 19.8 * s, 7.5 * s, headY + 19.5 * s);
     ctx.stroke();
   }
+
   ctx.restore(); // undo headScaleX
   ctx.restore(); // undo hip translate + bodyLean
 
-  // 3. Foreground Leg (Action / Kicking Leg, or Plant Leg if stance swapped!)
+  // 4. Foreground Leg (Sculpted Dobok Trousers + Bare Foot with Instep Wrap)
   if (swapLegDepth) {
-    drawCelLimb(ctx, hip.x, hip.y, plantLeg.knee.x, plantLeg.knee.y, plantLeg.foot.x, plantLeg.foot.y, 15 * s, '#f8fafc', '#cbd5e1', sideColor, false);
-    drawStanceFoot(ctx, plantLeg.foot, s, sideColor);
+    drawDobokLimb(ctx, hip.x, hip.y, plantLeg.knee.x, plantLeg.knee.y, plantLeg.foot.x, plantLeg.foot.y, 17 * s, '#ffffff', '#dce5f2', inkStroke);
+    drawStanceFoot(ctx, plantLeg.foot, s, sideColor, skinColor);
   } else {
-    drawCelLimb(ctx, hip.x, hip.y, actionLeg.knee.x, actionLeg.knee.y, actionLeg.foot.x, actionLeg.foot.y, 15 * s, '#f8fafc', '#cbd5e1', sideColor, false);
+    drawDobokLimb(ctx, hip.x, hip.y, actionLeg.knee.x, actionLeg.knee.y, actionLeg.foot.x, actionLeg.foot.y, 17 * s, '#ffffff', '#dce5f2', inkStroke);
     if (isKick) {
-      drawKickFoot(ctx, actionLeg.knee, actionLeg.foot, attackPose.tech.id, s, sideColor);
+      drawKickFoot(ctx, actionLeg.knee, actionLeg.foot, attackPose.tech.id, s, sideColor, skinColor);
     } else {
-      drawStanceFoot(ctx, actionLeg.foot, s, sideColor);
+      drawStanceFoot(ctx, actionLeg.foot, s, sideColor, skinColor);
     }
   }
 
-  // 4. Front Arm (or Punching Arm on top) with Contoured Fist!
+  // Flowing Belt Knot & Dual Curved Tails in front of Dobok trousers (matching concept art!)
+  if (!isGhost) {
+    ctx.save();
+    ctx.translate(hip.x, hip.y);
+    ctx.rotate(bodyLean);
+    ctx.scale(turnScaleX, 1);
+    const tailWave = Math.sin(f.bouncePhase * 1.5) * 2.6 * s - Math.max(-7, Math.min(7, f.vx * 2.2)) * s;
+    const beltAnchorX = hoguBackView ? -4 * s : 3.2 * s;
+    const tails = hoguBackView
+      ? [{ dx: -2 * s, len: 18 * s, w: 4.4 * s }]
+      : [
+          { dx: -9 * s, len: 21 * s, w: 4.6 * s },
+          { dx: 3.5 * s, len: 19 * s, w: 4.5 * s },
+        ];
+    for (const t of tails) {
+      const tailGrad = ctx.createLinearGradient(beltAnchorX, -2 * s, beltAnchorX + t.dx, -2 * s + t.len);
+      tailGrad.addColorStop(0, beltDark);
+      tailGrad.addColorStop(0.5, beltMid);
+      tailGrad.addColorStop(1, beltDark);
+      ctx.fillStyle = tailGrad;
+      ctx.strokeStyle = inkStroke;
+      ctx.lineWidth = 1.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(beltAnchorX, -2 * s);
+      ctx.quadraticCurveTo(beltAnchorX + t.dx * 0.65 + tailWave * 0.45, 7 * s, beltAnchorX + t.dx + tailWave, -2 * s + t.len);
+      ctx.lineTo(beltAnchorX + t.dx + t.w + tailWave, -2 * s + t.len);
+      ctx.quadraticCurveTo(beltAnchorX + t.dx * 0.65 + t.w * 0.8 + tailWave * 0.45, 7 * s, beltAnchorX + t.w * 0.7, -2 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    if (!hoguBackView) {
+      ctx.fillStyle = beltMid;
+      ctx.strokeStyle = inkStroke;
+      ctx.lineWidth = 1.6 * s;
+      ctx.beginPath();
+      ctx.roundRect(0.2 * s, -7.8 * s, 7.2 * s, 8 * s, 3.2 * s);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 5. Front Arm (or Punching Arm on top) with Tailored Sleeve Cuff & Contoured Fist!
   if (attackPose?.tech.id === 'punch') {
-    drawCelLimb(
+    drawDobokLimb(
       ctx,
       shoulderAnchorX,
       shoulderAnchorY,
@@ -1281,11 +1447,10 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       shoulderAnchorY + backArm.elbow.y,
       shoulderAnchorX + backArm.hand.x,
       shoulderAnchorY + backArm.hand.y,
-      10 * s,
-      '#f8fafc',
-      '#cbd5e1',
-      '#facc15',
-      false
+      11.5 * s,
+      '#ffffff',
+      '#dce5f2',
+      inkStroke
     );
     drawFistHand(
       ctx,
@@ -1294,11 +1459,11 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       shoulderAnchorX + backArm.hand.x,
       shoulderAnchorY + backArm.hand.y,
       s,
-      f.appearance?.skin || '#f0c8a8',
+      skinColor,
       true
     );
   } else {
-    drawCelLimb(
+    drawDobokLimb(
       ctx,
       shoulderAnchorX,
       shoulderAnchorY,
@@ -1306,11 +1471,10 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       shoulderAnchorY + frontArm.elbow.y,
       shoulderAnchorX + frontArm.hand.x,
       shoulderAnchorY + frontArm.hand.y,
-      9 * s,
-      '#f8fafc',
-      '#cbd5e1',
-      '#e2e8f0',
-      false
+      11 * s,
+      '#ffffff',
+      '#dce5f2',
+      inkStroke
     );
     drawFistHand(
       ctx,
@@ -1319,63 +1483,75 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       shoulderAnchorX + frontArm.hand.x,
       shoulderAnchorY + frontArm.hand.y,
       s,
-      f.appearance?.skin || '#f0c8a8'
+      skinColor
     );
   }
 }
 
-function drawCelLimb(ctx, x0, y0, x1, y1, x2, y2, width, fillColor, shadowColor, tipColor, drawCap = true) {
+function drawDobokLimb(ctx, x0, y0, x1, y1, x2, y2, width, fillColor, shadowColor, inkStroke) {
+  ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Upper segment (thigh / upper arm - athletic broader cut)
-  ctx.strokeStyle = '#090d16';
-  ctx.lineWidth = width * 1.16 + 4;
+  // Build one seamless continuous Dobok sleeve/trouser polygon (no twisted arcs or joint circles!)
+  const perp = (ax, ay, bx, by) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = Math.hypot(dx, dy) || 1;
+    return { nx: -dy / len, ny: dx / len, ux: dx / len, uy: dy / len };
+  };
+
+  const p0 = perp(x0, y0, x1, y1);
+  const p1 = perp(x1, y1, x2, y2);
+  // Averaged knee/elbow normal for smooth continuous bend
+  const knxRaw = p0.nx + p1.nx;
+  const knyRaw = p0.ny + p1.ny;
+  const kLen = Math.hypot(knxRaw, knyRaw) || 1;
+  const knx = knxRaw / kLen;
+  const kny = knyRaw / kLen;
+
+  const r0 = width * 0.54;
+  const r1 = width * 0.50;
+  const r2 = width * 0.48; // tailored cuff flare
+
+  const aOuter = { x: x0 + p0.nx * r0, y: y0 + p0.ny * r0 };
+  const aInner = { x: x0 - p0.nx * r0, y: y0 - p0.ny * r0 };
+  const kOuter = { x: x1 + knx * r1, y: y1 + kny * r1 };
+  const kInner = { x: x1 - knx * r1, y: y1 - kny * r1 };
+  const bOuter = { x: x2 + p1.nx * r2, y: y2 + p1.ny * r2 };
+  const bInner = { x: x2 - p1.nx * r2, y: y2 - p1.ny * r2 };
+
+  const grad = ctx.createLinearGradient(aOuter.x, aOuter.y, aInner.x, aInner.y);
+  grad.addColorStop(0, fillColor);
+  grad.addColorStop(0.62, fillColor);
+  grad.addColorStop(1, shadowColor);
+
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = inkStroke;
+  ctx.lineWidth = Math.max(1.5, width * 0.115);
+
   ctx.beginPath();
-  ctx.moveTo(x0, y0);
-  ctx.lineTo(x1, y1);
+  ctx.moveTo(aOuter.x, aOuter.y);
+  ctx.lineTo(kOuter.x, kOuter.y);
+  ctx.lineTo(bOuter.x, bOuter.y);
+  ctx.lineTo(bInner.x, bInner.y);
+  ctx.lineTo(kInner.x, kInner.y);
+  ctx.lineTo(aInner.x, aInner.y);
+  ctx.closePath();
+  ctx.fill();
   ctx.stroke();
 
-  ctx.strokeStyle = fillColor;
-  ctx.lineWidth = width * 1.16;
-  ctx.beginPath();
-  ctx.moveTo(x0, y0);
-  ctx.lineTo(x1, y1);
-  ctx.stroke();
-
-  // Lower segment (shin / forearm - tapered athletic cut)
-  ctx.strokeStyle = '#090d16';
-  ctx.lineWidth = width * 0.88 + 4;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-
-  ctx.strokeStyle = fillColor;
-  ctx.lineWidth = width * 0.88;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-
-  // Subtle cel-shadow stripe along lower contour
+  // Subtle fabric fold & cuff hem stitch
+  const cx = x2 - p1.ux * (width * 0.25);
+  const cy = y2 - p1.uy * (width * 0.25);
   ctx.strokeStyle = shadowColor;
-  ctx.lineWidth = width * 0.32;
+  ctx.lineWidth = Math.max(1.1, width * 0.08);
   ctx.beginPath();
-  ctx.moveTo(x0, y0 + width * 0.16);
-  ctx.lineTo(x1, y1 + width * 0.16);
-  ctx.lineTo(x2, y2 + width * 0.14);
+  ctx.moveTo(cx + p1.nx * (r2 * 0.85), cy + p1.ny * (r2 * 0.85));
+  ctx.lineTo(cx - p1.nx * (r2 * 0.85), cy - p1.ny * (r2 * 0.85));
   ctx.stroke();
 
-  if (drawCap) {
-    ctx.fillStyle = tipColor;
-    ctx.strokeStyle = '#1e1b18';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x2, y2, width * 0.54, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
+  ctx.restore();
 }
 
 function drawFistHand(ctx, elbowX, elbowY, handX, handY, s, skinColor, isPunching = false) {
@@ -1383,51 +1559,83 @@ function drawFistHand(ctx, elbowX, elbowY, handX, handY, s, skinColor, isPunchin
   ctx.save();
   ctx.translate(handX, handY);
   ctx.rotate(angle);
-  ctx.fillStyle = isPunching ? '#ffffff' : skinColor;
-  ctx.strokeStyle = '#1e1b18';
-  ctx.lineWidth = 1.8 * s;
-  // Contoured fist
+  const fistGrad = ctx.createRadialGradient(2 * s, -2 * s, 1 * s, 2 * s, 0, 8 * s);
+  fistGrad.addColorStop(0, isPunching ? '#ffffff' : '#fde5d2');
+  fistGrad.addColorStop(0.7, isPunching ? '#fde047' : skinColor);
+  fistGrad.addColorStop(1, '#d89b74');
+  ctx.fillStyle = fistGrad;
+  ctx.strokeStyle = '#2b211c';
+  ctx.lineWidth = 1.6 * s;
   ctx.beginPath();
-  ctx.roundRect(-2 * s, -4.5 * s, 9.5 * s, 9 * s, 3.5 * s);
+  ctx.roundRect(-3 * s, -5 * s, 11 * s, 10 * s, 4.2 * s);
   ctx.fill();
   ctx.stroke();
-  // Knuckle fold line
+  // Thumb tuck + finger curl groove
+  ctx.strokeStyle = 'rgba(124, 45, 18, 0.55)';
+  ctx.lineWidth = 1.2 * s;
   ctx.beginPath();
-  ctx.moveTo(4 * s, -3 * s);
-  ctx.lineTo(4 * s, 3 * s);
+  ctx.moveTo(4 * s, -3.5 * s);
+  ctx.lineTo(4 * s, 3.5 * s);
+  ctx.moveTo(0, 1.8 * s);
+  ctx.lineTo(5 * s, 1.8 * s);
   ctx.stroke();
   ctx.restore();
 }
 
-function drawStanceFoot(ctx, foot, s, sideColor) {
-  ctx.fillStyle = sideColor;
-  ctx.strokeStyle = '#090d16';
-  ctx.lineWidth = 1.8 * s;
+function drawStanceFoot(ctx, foot, s, sideColor, skinColor = '#f6c8a8') {
+  ctx.save();
+  const footGrad = ctx.createLinearGradient(foot.x - 5 * s, foot.y - 6 * s, foot.x + 12 * s, foot.y + 2 * s);
+  footGrad.addColorStop(0, skinColor);
+  footGrad.addColorStop(1, '#e0a27b');
+  ctx.fillStyle = footGrad;
+  ctx.strokeStyle = '#2b211c';
+  ctx.lineWidth = 1.6 * s;
   ctx.beginPath();
-  ctx.roundRect(foot.x - 5 * s, foot.y - 6 * s, 16 * s, 8 * s, 4 * s);
+  ctx.moveTo(foot.x - 6 * s, foot.y - 1 * s);
+  ctx.quadraticCurveTo(foot.x - 5 * s, foot.y - 6.5 * s, foot.x + 1 * s, foot.y - 6 * s);
+  ctx.quadraticCurveTo(foot.x + 11 * s, foot.y - 4.5 * s, foot.x + 12.5 * s, foot.y - 0.5 * s);
+  ctx.quadraticCurveTo(foot.x + 12.5 * s, foot.y + 2.5 * s, foot.x + 6 * s, foot.y + 2.5 * s);
+  ctx.lineTo(foot.x - 4 * s, foot.y + 2.2 * s);
+  ctx.closePath();
   ctx.fill();
   ctx.stroke();
+
+  // Sleek WT electronic foot protector instep wrap
+  ctx.fillStyle = sideColor;
+  ctx.beginPath();
+  ctx.roundRect(foot.x - 4.5 * s, foot.y - 6.2 * s, 8.5 * s, 4.2 * s, 2 * s);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
-function drawKickFoot(ctx, knee, foot, techId, s, sideColor) {
+function drawKickFoot(ctx, knee, foot, techId, s, sideColor, skinColor = '#f6c8a8') {
   const angle = Math.atan2(foot.y - knee.y, foot.x - knee.x);
   ctx.save();
   ctx.translate(foot.x, foot.y);
   ctx.rotate(angle);
-  ctx.fillStyle = sideColor;
-  ctx.strokeStyle = '#090d16';
-  ctx.lineWidth = 2.2 * s;
+  ctx.fillStyle = skinColor;
+  ctx.strokeStyle = '#2b211c';
+  ctx.lineWidth = 1.8 * s;
 
   if (techId === 'cut_kick' || techId === 'back_kick') {
     ctx.beginPath();
-    ctx.roundRect(-4 * s, -12 * s, 10 * s, 24 * s, 4 * s);
+    ctx.roundRect(-4.5 * s, -12 * s, 10.5 * s, 24 * s, 4.5 * s);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = sideColor;
+    ctx.beginPath();
+    ctx.roundRect(-3.5 * s, -6 * s, 4.5 * s, 12 * s, 2 * s);
+    ctx.fill();
   } else {
     ctx.beginPath();
-    ctx.roundRect(-2 * s, -5.5 * s, 19 * s, 11 * s, 5 * s);
+    ctx.roundRect(-2.5 * s, -5.8 * s, 19.5 * s, 11.6 * s, 5.2 * s);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = sideColor;
+    ctx.beginPath();
+    ctx.roundRect(-1.5 * s, -4.6 * s, 8 * s, 9.2 * s, 3 * s);
+    ctx.fill();
   }
   ctx.restore();
 }

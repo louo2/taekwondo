@@ -37,9 +37,9 @@ export function createDefaultCareer() {
         balance: 62,
       },
       appearance: {
-        skin: '#ecc2a0',
-        hair: '#0f172a',
-        dobokTrim: '#111827',
+        skin: '#f4cbb0',
+        hair: '#1c1e24',
+        dobokTrim: '#1e293b',
         heightScale: 1.0,
       },
     },

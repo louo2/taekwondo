@@ -1164,7 +1164,7 @@ function startTrainingSession() {
     country: 'TPE',
     belt: '黑帶陪練',
     stats: { speed: 65, power: 60, flexibility: 70, stamina: 90, balance: 85 },
-    appearance: { skin: '#cbd5e1', hair: '#334155', dobokTrim: '#1e293b', heightScale: 1.0 },
+    appearance: { skin: '#f0c4a0', hair: '#1c1e24', dobokTrim: '#1e293b', heightScale: 1.0 },
     aiProfile: { trainingMode: 'static', difficulty: 0.6 },
   };
 
