@@ -253,7 +253,8 @@ export function stepMatchEngine(engine, dt) {
         resetFighterPosition(blue, midX - 1.15);
         resetFighterPosition(red, midX + 1.15);
         engine.phase = 'FIGHTING';
-        engine.refereeCall = '繼續！';
+        engine.refereeCall = '';
+        engine.refereeSubCall = '';
         engine.addFloatingText(midX, 2.1, '繼續比賽！', '#fbbf24', 0.9);
         engine.playCue('playRefereeWhistle');
       }
@@ -491,6 +492,8 @@ function triggerRefereeBreak(engine, call, subCall, duration = 1.0) {
     handleRoundOrMatchFinished(engine);
     return;
   }
+  engine.fighters.blue.clinchTimer = 0;
+  engine.fighters.red.clinchTimer = 0;
   engine.phase = 'BREAK';
   engine.phaseTimer = duration;
   engine.refereeCall = call;
