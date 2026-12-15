@@ -1685,10 +1685,12 @@ function bindArenaControls() {
   const knobEl = document.getElementById('mob-joy-knob');
   if (joyEl && knobEl) {
     let activeStickId = null;
+    let joystickDodgeLatch = false;
 
     const resetStick = () => {
       activeStickId = null;
-      joyEl.classList.remove('dragging');
+      joystickDodgeLatch = false;
+      joyEl.classList.remove('dragging', 'dodging');
       knobEl.style.transform = 'translate(-50%, -50%)';
       setHold(isOnlineGuest() ? 'red' : 'blue', 'left', false);
       setHold(isOnlineGuest() ? 'red' : 'blue', 'right', false);
@@ -1713,8 +1715,21 @@ function bindArenaControls() {
       const side = isOnlineGuest() ? 'red' : 'blue';
       setHold(side, 'left', dx < -11);
       setHold(side, 'right', dx > 11);
-      joystickGuardHeld = dy > 16;
+      joystickGuardHeld = dy > rect.height * 0.16;
       syncCombinedGuard();
+
+      const dodgeTriggerY = -(rect.height * 0.15);
+      const dodgeResetY = -(rect.height * 0.08);
+      if (dy <= dodgeTriggerY && Math.abs(dy) >= Math.abs(dx) * 0.85) {
+        if (!joystickDodgeLatch) {
+          joystickDodgeLatch = true;
+          joyEl.classList.add('dodging');
+          dispatchUtil(side, 'lean_back');
+        }
+      } else if (dy > dodgeResetY) {
+        joystickDodgeLatch = false;
+        joyEl.classList.remove('dodging');
+      }
     };
 
     joyEl.addEventListener('pointerdown', (e) => {
