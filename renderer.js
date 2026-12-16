@@ -583,16 +583,6 @@ function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
     airborneY = -Math.sin((1 - f.stateTimer / 0.16) * Math.PI) * 12 * s;
   }
 
-  // Subtle ghost afterimage on active high-tier kicks (3pt+)
-  if (attackPose && attackPose.tech.points >= 3 && attackPose.phase === 'active') {
-    ctx.save();
-    ctx.globalAlpha = 0.24;
-    ctx.translate(sx - dir * 10 * s, floorY + airborneY - 2 * s);
-    ctx.scale(dir, 1);
-    drawCelShadedFighter(ctx, f, s, sideBright, sideColor, sideBright, 0, attackPose, true);
-    ctx.restore();
-  }
-
   ctx.save();
   ctx.translate(sx, floorY + airborneY);
   ctx.scale(dir, 1);
