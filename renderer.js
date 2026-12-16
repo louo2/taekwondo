@@ -535,7 +535,7 @@ function computeAttackPose(f) {
 
 function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
   const sx = toScreenX(f.x);
-  const s = (f.appearance?.heightScale || 1.0) * (pxPerMeter / 72);
+  const s = (f.appearance?.heightScale || 1.0) * (pxPerMeter / 75);
   const dir = f.facing;
   const isBlue = f.side === 'blue';
   const sideColor = isBlue ? '#2563eb' : '#dc2626';
@@ -599,7 +599,7 @@ function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
   drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFlash, attackPose, false);
   ctx.restore();
 
-  drawFighterCalloutTag(ctx, f, sx, floorY - 156 * s, attackPose);
+  drawFighterCalloutTag(ctx, f, sx, floorY - 174 * s, attackPose);
 
   // Crisp lead-leg stance indicator on mat under fighter so switching stance is unmistakably clear!
   ctx.save();
@@ -618,64 +618,64 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   const bounce =
     f.state === 'idle' || f.state === 'move' ? Math.sin(f.bouncePhase) * 2.8 * s : 0;
 
-  // Cohesive ~3.3-heads-tall Q-version heroic Taekwondo rig
-  let hip = { x: 0, y: -52 * s + bounce };
+  // Tall, agile ~4.1-heads-tall athletic Taekwondo rig
+  let hip = { x: 0, y: -68 * s + bounce };
   let bodyLean = 0;
   let torsoTurn = 1;
   const chestToCamera = (f.facing === 1 && f.leadLeg === 'left') || (f.facing === -1 && f.leadLeg === 'right');
 
   let plantLeg = {
-    knee: { x: -15 * s, y: -26 * s },
+    knee: { x: -15 * s, y: -34 * s },
     foot: { x: -27 * s, y: 0 },
   };
   let actionLeg = {
-    knee: { x: 18 * s, y: -26 * s },
+    knee: { x: 18 * s, y: -34 * s },
     foot: { x: 26 * s, y: 0 },
   };
 
   // Authentic WT Taekwondo Ready Guard: both arms held forward!
   let backArm = {
-    elbow: { x: 8 * s, y: 14 * s },
+    elbow: { x: 8 * s, y: 15 * s },
     hand: { x: 24 * s, y: -4 * s },
   };
   let frontArm = {
-    elbow: { x: 14 * s, y: 16 * s },
+    elbow: { x: 14 * s, y: 17 * s },
     hand: { x: 32 * s, y: 1 * s },
   };
 
   let motionTrail = null;
 
   if (f.state === 'move') {
-    const stride = Math.sin(f.bouncePhase * 1.4) * 10 * s;
+    const stride = Math.sin(f.bouncePhase * 1.4) * 11 * s;
     plantLeg.foot.x -= stride;
     plantLeg.knee.x -= stride * 0.5;
     actionLeg.foot.x += stride;
     actionLeg.knee.x += stride * 0.5;
     bodyLean = 0.08;
   } else if (f.state === 'guard') {
-    hip.y += 4 * s;
+    hip.y += 5 * s;
     bodyLean = 0.1;
-    backArm = { elbow: { x: 12 * s, y: 9 * s }, hand: { x: 21 * s, y: -11 * s } };
-    frontArm = { elbow: { x: 16 * s, y: 14 * s }, hand: { x: 27 * s, y: -4 * s } };
+    backArm = { elbow: { x: 12 * s, y: 10 * s }, hand: { x: 21 * s, y: -11 * s } };
+    frontArm = { elbow: { x: 16 * s, y: 15 * s }, hand: { x: 27 * s, y: -4 * s } };
   } else if (f.state === 'lean_back') {
     hip.x = -8 * s;
     hip.y += 4 * s;
     bodyLean = -0.44;
     actionLeg.foot.x = 18 * s;
-    frontArm = { elbow: { x: 7 * s, y: 13 * s }, hand: { x: 19 * s, y: -5 * s } };
+    frontArm = { elbow: { x: 7 * s, y: 14 * s }, hand: { x: 19 * s, y: -5 * s } };
   } else if (f.state === 'hitstun') {
     bodyLean = -0.26;
     hip.x = -6 * s;
   } else if (f.state === 'feint') {
     hip.y -= 4 * s;
     bodyLean = -0.08;
-    plantLeg = { knee: { x: -6 * s, y: -28 * s }, foot: { x: -10 * s, y: 0 } };
-    actionLeg = { knee: { x: 26 * s, y: -58 * s }, foot: { x: 16 * s, y: -28 * s } };
+    plantLeg = { knee: { x: -6 * s, y: -36 * s }, foot: { x: -10 * s, y: 0 } };
+    actionLeg = { knee: { x: 26 * s, y: -74 * s }, foot: { x: 16 * s, y: -36 * s } };
   } else if (f.state === 'switch') {
     const swProg = 1 - f.stateTimer / 0.16;
     const cross = Math.cos(swProg * Math.PI);
-    plantLeg = { knee: { x: -12 * cross * s, y: -28 * s }, foot: { x: -20 * cross * s, y: -6 * s } };
-    actionLeg = { knee: { x: 14 * cross * s, y: -28 * s }, foot: { x: 20 * cross * s, y: -6 * s } };
+    plantLeg = { knee: { x: -12 * cross * s, y: -36 * s }, foot: { x: -20 * cross * s, y: -6 * s } };
+    actionLeg = { knee: { x: 14 * cross * s, y: -36 * s }, foot: { x: 20 * cross * s, y: -6 * s } };
     torsoTurn = chestToCamera ? 1 - (1 - swProg) * 0.6 : -1 + (1 - swProg) * 0.6;
   }
 
@@ -687,26 +687,26 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = phase === 'recovery' ? easeOutCubic(Math.max(0, (p - 0.3) / 0.7)) : 0;
       const punchExt = phase === 'startup' ? p * 0.35 : phase === 'active' ? 1 : 1 - holdRetract;
       hip.x = 10 * s * punchExt;
-      hip.y = (-52 + 4 * punchExt) * s;
+      hip.y = (-68 + 4 * punchExt) * s;
       bodyLean = 0.18 * punchExt;
       plantLeg = {
-        knee: { x: (-15 - 6 * punchExt) * s, y: -26 * s },
+        knee: { x: (-15 - 6 * punchExt) * s, y: -34 * s },
         foot: { x: (-27 - 8 * punchExt) * s, y: 0 },
       };
       actionLeg = {
-        knee: { x: (18 + 8 * punchExt) * s, y: -26 * s },
+        knee: { x: (18 + 8 * punchExt) * s, y: -34 * s },
         foot: { x: (26 + 10 * punchExt) * s, y: 0 },
       };
       backArm = {
-        elbow: { x: lerp(8 * s, 22 * s, punchExt), y: lerp(14 * s, 2 * s, punchExt) },
+        elbow: { x: lerp(8 * s, 22 * s, punchExt), y: lerp(15 * s, 2 * s, punchExt) },
         hand: { x: lerp(24 * s, 46 * s, punchExt), y: lerp(-4 * s, 2 * s, punchExt) },
       };
       frontArm = {
-        elbow: { x: lerp(14 * s, -8 * s, punchExt), y: lerp(16 * s, 14 * s, punchExt) },
-        hand: { x: lerp(32 * s, 6 * s, punchExt), y: lerp(1 * s, 10 * s, punchExt) },
+        elbow: { x: lerp(14 * s, -8 * s, punchExt), y: lerp(17 * s, 15 * s, punchExt) },
+        hand: { x: lerp(32 * s, 6 * s, punchExt), y: lerp(1 * s, 11 * s, punchExt) },
       };
       if (phase === 'active' || (phase === 'recovery' && p < 0.45)) {
-        motionTrail = { type: 'line', x1: 22 * s, y1: hip.y - 32 * s, x2: 58 * s, y2: hip.y - 32 * s, color: '#facc15' };
+        motionTrail = { type: 'line', x1: 22 * s, y1: hip.y - 40 * s, x2: 58 * s, y2: hip.y - 40 * s, color: '#facc15' };
       }
     } else if (tech.id === 'cut_kick') {
       const chamberK = { x: 22 * s, y: hip.y - 16 * s };
@@ -720,7 +720,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       let leanAmt = 0;
 
       if (phase === 'startup') {
-        k = lerpPt({ x: 18 * s, y: -26 * s }, chamberK, e);
+        k = lerpPt({ x: 18 * s, y: -34 * s }, chamberK, e);
         ft = lerpPt({ x: 26 * s, y: 0 }, chamberF, e);
         leanAmt = -0.24 * e;
       } else if (phase === 'active') {
@@ -729,7 +729,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         ft = lerpPt(chamberF, fullF, snap);
         leanAmt = -0.45;
       } else {
-        k = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        k = lerpPt(fullK, { x: 18 * s, y: -34 * s }, holdRetract);
         ft = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         leanAmt = -0.45 * (1 - holdRetract);
       }
@@ -752,7 +752,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = easeOutCubic(Math.max(0, (p - 0.3) / 0.7));
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, chamberK, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -34 * s }, chamberK, e);
         actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, chamberF, e);
         bodyLean = -0.22 * e;
       } else if (phase === 'active') {
@@ -761,7 +761,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt(chamberF, fullF, whip);
         bodyLean = -0.32;
       } else {
-        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -34 * s }, holdRetract);
         actionLeg.foot = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.32 * (1 - holdRetract);
       }
@@ -779,7 +779,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const fullF2 = { x: 102 * s, y: hip.y - 24 * s };
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, { x: 34 * s, y: hip.y - 18 * s }, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -34 * s }, { x: 34 * s, y: hip.y - 18 * s }, e);
         actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, { x: -12 * s, y: hip.y - 12 * s }, e);
         bodyLean = -0.22 * e;
       } else if (phase === 'active') {
@@ -799,7 +799,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
           motionTrail = { type: 'arc', cx: 14 * s, cy: hip.y - 22 * s, r: 88 * s, a1: 0.4, a2: -0.45, color: '#38bdf8' };
         }
       } else {
-        actionLeg.knee = lerpPt(fullK2, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.knee = lerpPt(fullK2, { x: 18 * s, y: -34 * s }, holdRetract);
         actionLeg.foot = lerpPt(fullF2, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.3 * (1 - holdRetract);
       }
@@ -812,7 +812,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = easeOutCubic(Math.max(0, (p - 0.3) / 0.7));
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, chamberK, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -34 * s }, chamberK, e);
         actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, chamberF, e);
         bodyLean = -0.36 * e;
       } else if (phase === 'active') {
@@ -821,7 +821,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt(chamberF, fullF, snap);
         bodyLean = -0.52;
       } else {
-        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -34 * s }, holdRetract);
         actionLeg.foot = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.52 * (1 - holdRetract);
       }
@@ -840,7 +840,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = easeOutCubic(Math.max(0, (p - 0.32) / 0.68));
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, peakK, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -34 * s }, peakK, e);
         actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, peakF, e);
         bodyLean = -0.44 * e;
       } else if (phase === 'active') {
@@ -849,7 +849,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt(peakF, chopF, slam);
         bodyLean = lerp(-0.44, -0.22, slam);
       } else {
-        actionLeg.knee = lerpPt(chopK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.knee = lerpPt(chopK, { x: 18 * s, y: -34 * s }, holdRetract);
         actionLeg.foot = lerpPt(chopF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.22 * (1 - holdRetract);
       }
@@ -868,7 +868,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const holdRetract = easeOutCubic(Math.max(0, (p - 0.3) / 0.7));
 
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, outK, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -34 * s }, outK, e);
         actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, outF, e);
         bodyLean = -0.42 * e;
       } else if (phase === 'active') {
@@ -877,7 +877,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt(outF, hookF, snap);
         bodyLean = -0.48;
       } else {
-        actionLeg.knee = lerpPt(hookK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.knee = lerpPt(hookK, { x: 18 * s, y: -34 * s }, holdRetract);
         actionLeg.foot = lerpPt(hookF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.48 * (1 - holdRetract);
       }
@@ -897,7 +897,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
 
       if (phase === 'startup') {
         torsoTurn = lerp(1, -1, e);
-        actionLeg.knee = lerpPt({ x: -15 * s, y: -26 * s }, chamberK, e);
+        actionLeg.knee = lerpPt({ x: -15 * s, y: -34 * s }, chamberK, e);
         actionLeg.foot = lerpPt({ x: -27 * s, y: 0 }, chamberF, e);
         bodyLean = -0.34 * e;
       } else if (phase === 'active') {
@@ -908,7 +908,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         bodyLean = -0.48;
       } else {
         torsoTurn = lerp(-1, 1, holdRetract);
-        actionLeg.knee = lerpPt(fullK, { x: -15 * s, y: -26 * s }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: -15 * s, y: -34 * s }, holdRetract);
         actionLeg.foot = lerpPt(fullF, { x: -27 * s, y: 0 }, holdRetract);
         bodyLean = -0.48 * (1 - holdRetract);
       }
@@ -933,7 +933,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const fullK = { x: 48 * s, y: hip.y - 16 * s };
       const fullF = { x: 102 * s, y: hip.y - 22 * s };
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, { x: 30 * s, y: hip.y - 14 * s }, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -34 * s }, { x: 30 * s, y: hip.y - 14 * s }, e);
         actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, { x: -14 * s, y: hip.y - 8 * s }, e);
         bodyLean = -0.2 * e;
       } else if (phase === 'active') {
@@ -942,7 +942,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt({ x: -14 * s, y: hip.y - 8 * s }, fullF, whip);
         bodyLean = -0.34;
       } else {
-        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -34 * s }, holdRetract);
         actionLeg.foot = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.34 * (1 - holdRetract);
       }
@@ -963,7 +963,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
       const fullK = { x: 42 * s, y: hip.y - 46 * s };
       const fullF = { x: 96 * s, y: hip.y - 82 * s };
       if (phase === 'startup') {
-        actionLeg.knee = lerpPt({ x: 18 * s, y: -26 * s }, { x: 24 * s, y: hip.y - 34 * s }, e);
+        actionLeg.knee = lerpPt({ x: 18 * s, y: -34 * s }, { x: 24 * s, y: hip.y - 34 * s }, e);
         actionLeg.foot = lerpPt({ x: 26 * s, y: 0 }, { x: -16 * s, y: hip.y - 16 * s }, e);
         bodyLean = -0.28 * e;
       } else if (phase === 'active') {
@@ -972,7 +972,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
         actionLeg.foot = lerpPt({ x: -16 * s, y: hip.y - 16 * s }, fullF, whip);
         bodyLean = -0.46;
       } else {
-        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -26 * s }, holdRetract);
+        actionLeg.knee = lerpPt(fullK, { x: 18 * s, y: -34 * s }, holdRetract);
         actionLeg.foot = lerpPt(fullF, { x: 26 * s, y: 0 }, holdRetract);
         bodyLean = -0.46 * (1 - holdRetract);
       }
@@ -1014,8 +1014,8 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
     ctx.restore();
   }
 
-  const shoulderAnchorX = hip.x + Math.sin(bodyLean) * 35 * s;
-  const shoulderAnchorY = hip.y - Math.cos(bodyLean) * 35 * s;
+  const shoulderAnchorX = hip.x + Math.sin(bodyLean) * 42 * s;
+  const shoulderAnchorY = hip.y - Math.cos(bodyLean) * 42 * s;
 
   // Determine which leg renders in background vs foreground based on stance (leadLeg)!
   const isAttacking = Boolean(attackPose);
@@ -1028,12 +1028,12 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   const isBlueSide = f.side === 'blue';
   const gearLight = isBlueSide ? '#60a5fa' : '#f87171';
 
-  // 1. Background Leg (sculpted Dobok trousers + padded foot)
+  // 1. Background Leg (sculpted slim Dobok trousers + padded foot)
   if (swapLegDepth) {
-    drawDobokLimb(ctx, hip.x, hip.y, actionLeg.knee.x, actionLeg.knee.y, actionLeg.foot.x, actionLeg.foot.y, 16 * s, '#dce5f2', '#b8c6db', inkStroke);
+    drawDobokLimb(ctx, hip.x, hip.y, actionLeg.knee.x, actionLeg.knee.y, actionLeg.foot.x, actionLeg.foot.y, 14.5 * s, '#dce5f2', '#b8c6db', inkStroke);
     drawStanceFoot(ctx, actionLeg.foot, s, sideColor, skinColor);
   } else {
-    drawDobokLimb(ctx, hip.x, hip.y, plantLeg.knee.x, plantLeg.knee.y, plantLeg.foot.x, plantLeg.foot.y, 16 * s, '#dce5f2', '#b8c6db', inkStroke);
+    drawDobokLimb(ctx, hip.x, hip.y, plantLeg.knee.x, plantLeg.knee.y, plantLeg.foot.x, plantLeg.foot.y, 14.5 * s, '#dce5f2', '#b8c6db', inkStroke);
     drawStanceFoot(ctx, plantLeg.foot, s, sideColor, skinColor);
   }
 
@@ -1068,17 +1068,20 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   ctx.rotate(bodyLean);
 
   const effectiveTorsoTurn = isAttacking || f.state === 'switch' ? torsoTurn : chestToCamera ? 1 : -0.88;
-  const turnScaleX = Math.max(0.28, Math.abs(effectiveTorsoTurn)) * Math.sign(effectiveTorsoTurn || 1);
+  const turnAbs = Math.abs(effectiveTorsoTurn);
+  const turnSign = Math.sign(effectiveTorsoTurn || 1);
+  // 3D cylinder chest depth stays >= 72% even when side-on (never paper-thin 0.28x!)
+  const turnScaleX = (0.72 + 0.28 * turnAbs) * turnSign;
   const hoguBackView = effectiveTorsoTurn < 0;
-  const headTurnedAway = isAttacking && torsoTurn < 0;
+  const headTurnedAway = isAttacking && torsoTurn < -0.15;
 
   ctx.save();
   ctx.scale(turnScaleX, 1);
 
-  const shoulderY = -43 * s;
+  const shoulderY = -50 * s;
 
-  // Soft-shaded Crisp White Taekwondo Dobok Jacket + Flared Skirt Hem
-  const dobokGrad = ctx.createLinearGradient(-18 * s, shoulderY, 18 * s, 12 * s);
+  // Soft-shaded Crisp White Taekwondo Dobok Jacket + Slim Athletic Skirt Hem
+  const dobokGrad = ctx.createLinearGradient(-16 * s, shoulderY, 16 * s, 12 * s);
   dobokGrad.addColorStop(0, '#dbe4f0');
   dobokGrad.addColorStop(0.45, '#ffffff');
   dobokGrad.addColorStop(1, '#e8eff7');
@@ -1086,12 +1089,12 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   ctx.strokeStyle = inkStroke;
   ctx.lineWidth = 1.9 * s;
   ctx.beginPath();
-  ctx.moveTo(-16.5 * s, shoulderY + 3 * s);
-  ctx.quadraticCurveTo(0, shoulderY - 3 * s, 16.5 * s, shoulderY + 3 * s);
-  ctx.lineTo(15.5 * s, -2 * s);
-  ctx.quadraticCurveTo(19 * s, 6 * s, 19.5 * s, 13 * s);
-  ctx.quadraticCurveTo(0, 14.5 * s, -19.5 * s, 13 * s);
-  ctx.quadraticCurveTo(-18 * s, 6 * s, -15.5 * s, -2 * s);
+  ctx.moveTo(-15.5 * s, shoulderY + 3 * s);
+  ctx.quadraticCurveTo(0, shoulderY - 3 * s, 15.5 * s, shoulderY + 3 * s);
+  ctx.lineTo(14.5 * s, -2 * s);
+  ctx.quadraticCurveTo(17.5 * s, 6 * s, 18 * s, 14 * s);
+  ctx.quadraticCurveTo(0, 15.5 * s, -18 * s, 14 * s);
+  ctx.quadraticCurveTo(-17 * s, 6 * s, -14.5 * s, -2 * s);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
@@ -1102,14 +1105,14 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
     ctx.lineWidth = 2.8 * s;
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(-7.5 * s, shoulderY + 0.5 * s);
-    ctx.lineTo(2 * s, shoulderY + 12 * s);
-    ctx.lineTo(10 * s, shoulderY + 0.5 * s);
+    ctx.moveTo(-7 * s, shoulderY + 0.5 * s);
+    ctx.lineTo(2 * s, shoulderY + 13 * s);
+    ctx.lineTo(9.5 * s, shoulderY + 0.5 * s);
     ctx.stroke();
   }
 
-  // Fitted 3D-Shaded WT Electronic Hogu (with White Upper Rim + Geometric PSS Panels)
-  const hoguGrad = ctx.createLinearGradient(-18 * s, shoulderY + 6 * s, 18 * s, shoulderY + 40 * s);
+  // Fitted Tall 3D-Shaded WT Electronic Hogu
+  const hoguGrad = ctx.createLinearGradient(-17 * s, shoulderY + 6 * s, 17 * s, shoulderY + 46 * s);
   if (hitFlash > 0.1) {
     hoguGrad.addColorStop(0, '#ffffff');
     hoguGrad.addColorStop(1, '#e0f2fe');
@@ -1123,7 +1126,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   ctx.strokeStyle = inkStroke;
   ctx.lineWidth = 1.9 * s;
   ctx.beginPath();
-  ctx.roundRect(-17 * s, shoulderY + 6 * s, 34 * s, 34 * s, 8 * s);
+  ctx.roundRect(-16 * s, shoulderY + 7 * s, 32 * s, 40 * s, 8 * s);
   ctx.fill();
   ctx.stroke();
 
@@ -1131,11 +1134,11 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
     // Smooth white WT upper shoulder/collar binding arc
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
-    ctx.roundRect(-15.5 * s, shoulderY + 6.8 * s, 31 * s, 4.5 * s, 2.5 * s);
+    ctx.roundRect(-14.5 * s, shoulderY + 7.8 * s, 29 * s, 4.5 * s, 2.5 * s);
     ctx.fill();
     ctx.fillStyle = sideColor;
     ctx.beginPath();
-    ctx.arc(1.5 * s, shoulderY + 5.5 * s, 7.2 * s, 0, Math.PI);
+    ctx.arc(1.5 * s, shoulderY + 6.5 * s, 7.0 * s, 0, Math.PI);
     ctx.fill();
   }
 
@@ -1144,30 +1147,36 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
     ctx.lineWidth = 2.3 * s;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-6.5 * s, shoulderY + 13 * s);
-    ctx.lineTo(6.5 * s, shoulderY + 24 * s);
-    ctx.moveTo(6.5 * s, shoulderY + 13 * s);
-    ctx.lineTo(-6.5 * s, shoulderY + 24 * s);
-    ctx.moveTo(-6.5 * s, shoulderY + 26 * s);
-    ctx.lineTo(6.5 * s, shoulderY + 36 * s);
+    ctx.moveTo(-6 * s, shoulderY + 14 * s);
+    ctx.lineTo(6 * s, shoulderY + 27 * s);
+    ctx.moveTo(6 * s, shoulderY + 14 * s);
+    ctx.lineTo(-6 * s, shoulderY + 27 * s);
+    ctx.moveTo(-6 * s, shoulderY + 29 * s);
+    ctx.lineTo(6 * s, shoulderY + 42 * s);
     ctx.stroke();
   } else {
-    // Sleek geometric PSS sensor lines (cleanly matching concept art!)
+    // Sleek geometric PSS sensor lines + side-wrap strap when turning through 90deg profile
     ctx.strokeStyle = hitFlash > 0.1 ? '#38bdf8' : 'rgba(255, 255, 255, 0.36)';
     ctx.lineWidth = 1.3 * s;
     ctx.beginPath();
-    ctx.roundRect(-6 * s, shoulderY + 14.5 * s, 20 * s, 20 * s, 4 * s);
-    ctx.moveTo(-6 * s, shoulderY + 24 * s);
-    ctx.lineTo(14 * s, shoulderY + 24 * s);
-    ctx.moveTo(4 * s, shoulderY + 14.5 * s);
-    ctx.lineTo(4 * s, shoulderY + 34.5 * s);
+    ctx.roundRect(-5.5 * s, shoulderY + 16 * s, 19 * s, 24 * s, 4 * s);
+    ctx.moveTo(-5.5 * s, shoulderY + 28 * s);
+    ctx.lineTo(13.5 * s, shoulderY + 28 * s);
+    ctx.moveTo(4 * s, shoulderY + 16 * s);
+    ctx.lineTo(4 * s, shoulderY + 40 * s);
     ctx.stroke();
+
+    if (turnAbs < 0.65) {
+      // Side armor strap detail visible during mid-spin 3/4 & profile angles
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-15 * s, shoulderY + 16 * s, 3.2 * s, 22 * s);
+    }
   }
 
-  // Sculpted Waist Belt Wrap on torso (knot + tails drawn cleanly over hip after foreground leg!)
+  // Sculpted Waist Belt Wrap on torso
   const beltDark = f.belt.includes('藍') ? '#1e3a8a' : '#111827';
   const beltMid = f.belt.includes('藍') ? '#2563eb' : '#27272a';
-  const beltGrad = ctx.createLinearGradient(-16 * s, -7 * s, 16 * s, 0);
+  const beltGrad = ctx.createLinearGradient(-15 * s, -7 * s, 15 * s, 0);
   beltGrad.addColorStop(0, beltDark);
   beltGrad.addColorStop(0.5, beltMid);
   beltGrad.addColorStop(1, beltDark);
@@ -1175,17 +1184,19 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   ctx.strokeStyle = inkStroke;
   ctx.lineWidth = 1.6 * s;
   ctx.beginPath();
-  ctx.roundRect(-16.5 * s, -6.5 * s, 33 * s, 6.2 * s, 3 * s);
+  ctx.roundRect(-15.5 * s, -6.5 * s, 31 * s, 6.2 * s, 3 * s);
   ctx.fill();
   ctx.stroke();
 
   ctx.restore(); // undo turnScaleX on torso so Head stays clean & expressive!
 
-  // 3. Q-Version Expressive Head + WT Olympic Sparring Headgear + Swept Forehead Bangs
+  // 3. Tall Athletic Stylized Head + WT Olympic Sparring Headgear + Black Bangs
   ctx.save();
-  const headScaleX = isAttacking ? turnScaleX : 1;
+  // Head/helmet stays spherical (92%..100% width) through spins instead of flattening like paper!
+  const headWidthRatio = isAttacking || f.state === 'switch' ? 0.92 + 0.08 * turnAbs : 1;
+  const headScaleX = headWidthRatio * (isAttacking || f.state === 'switch' ? turnSign : 1);
   ctx.scale(headScaleX, 1);
-  const headY = shoulderY - 23 * s;
+  const headY = shoulderY - 21.5 * s;
   const hairColor = '#1c1e24';
   const hairHighlight = '#3f4451';
 
@@ -1381,12 +1392,12 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   ctx.restore(); // undo headScaleX
   ctx.restore(); // undo hip translate + bodyLean
 
-  // 4. Foreground Leg (Sculpted Dobok Trousers + Bare Foot with Instep Wrap)
+  // 4. Foreground Leg (Slim Dobok Trousers + Bare Foot with Instep Wrap)
   if (swapLegDepth) {
-    drawDobokLimb(ctx, hip.x, hip.y, plantLeg.knee.x, plantLeg.knee.y, plantLeg.foot.x, plantLeg.foot.y, 17 * s, '#ffffff', '#dce5f2', inkStroke);
+    drawDobokLimb(ctx, hip.x, hip.y, plantLeg.knee.x, plantLeg.knee.y, plantLeg.foot.x, plantLeg.foot.y, 15.5 * s, '#ffffff', '#dce5f2', inkStroke);
     drawStanceFoot(ctx, plantLeg.foot, s, sideColor, skinColor);
   } else {
-    drawDobokLimb(ctx, hip.x, hip.y, actionLeg.knee.x, actionLeg.knee.y, actionLeg.foot.x, actionLeg.foot.y, 17 * s, '#ffffff', '#dce5f2', inkStroke);
+    drawDobokLimb(ctx, hip.x, hip.y, actionLeg.knee.x, actionLeg.knee.y, actionLeg.foot.x, actionLeg.foot.y, 15.5 * s, '#ffffff', '#dce5f2', inkStroke);
     if (isKick) {
       drawKickFoot(ctx, actionLeg.knee, actionLeg.foot, attackPose.tech.id, s, sideColor, skinColor);
     } else {
@@ -1394,7 +1405,7 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
     }
   }
 
-  // Flowing Belt Knot & Dual Curved Tails in front of Dobok trousers (matching concept art!)
+  // Flowing Belt Knot & Dual Curved Tails in front of Dobok trousers
   if (!isGhost) {
     ctx.save();
     ctx.translate(hip.x, hip.y);
@@ -1403,10 +1414,10 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
     const tailWave = Math.sin(f.bouncePhase * 1.5) * 2.6 * s - Math.max(-7, Math.min(7, f.vx * 2.2)) * s;
     const beltAnchorX = hoguBackView ? -4 * s : 3.2 * s;
     const tails = hoguBackView
-      ? [{ dx: -2 * s, len: 18 * s, w: 4.4 * s }]
+      ? [{ dx: -2 * s, len: 21 * s, w: 4.2 * s }]
       : [
-          { dx: -9 * s, len: 21 * s, w: 4.6 * s },
-          { dx: 3.5 * s, len: 19 * s, w: 4.5 * s },
+          { dx: -9 * s, len: 24 * s, w: 4.4 * s },
+          { dx: 3.5 * s, len: 22 * s, w: 4.3 * s },
         ];
     for (const t of tails) {
       const tailGrad = ctx.createLinearGradient(beltAnchorX, -2 * s, beltAnchorX + t.dx, -2 * s + t.len);
