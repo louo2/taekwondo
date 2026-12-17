@@ -86,6 +86,7 @@ export function createPalette(initialTeam = 'blue') {
     metalness: 0.04,
     clearcoat: 0.25,
     clearcoatRoughness: 0.35,
+    side: THREE.DoubleSide,
   });
 
   const teamAccent = new THREE.MeshPhysicalMaterial({
@@ -95,6 +96,7 @@ export function createPalette(initialTeam = 'blue') {
     metalness: 0.06,
     clearcoat: 0.2,
     clearcoatRoughness: 0.4,
+    side: THREE.DoubleSide,
   });
 
   const gearWhitePad = new THREE.MeshPhysicalMaterial({

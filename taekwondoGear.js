@@ -325,82 +325,83 @@ export function attachTaekwondoEquipment(rig, palette) {
   bones.head.add(headgearGroup);
   layers.headgear.push(headgearGroup);
 
-  // Outer foam dome (open front window)
+  // Outer foam dome (centered at -Z back of head, opening cleanly toward +Z front face)
   const helmetDome = makeMesh(
-    new THREE.SphereGeometry(0.116, 28, 22, -Math.PI * 0.68, Math.PI * 1.36, 0.12, Math.PI * 0.72),
+    new THREE.SphereGeometry(0.118, 28, 22, Math.PI * 0.78, Math.PI * 1.44, 0.04, Math.PI * 0.78),
     palette.teamPrimary,
     'HelmetFoamDome'
   );
-  helmetDome.scale.set(0.95, 1.12, 1.08);
-  helmetDome.rotation.y = Math.PI; // Open face toward +Z
-  helmetDome.position.set(0, 0.112, -0.006);
+  helmetDome.scale.set(0.95, 1.12, 1.06);
+  helmetDome.position.set(0, 0.112, -0.008);
   headgearGroup.add(helmetDome);
 
-  // Thick brow bumper across the forehead
+  // Smooth contoured brow bumper hugging the forehead rim (flush with foam dome)
   const browGuard = makeMesh(
-    new THREE.TorusGeometry(0.098, 0.022, 12, 24, Math.PI * 0.95),
+    new THREE.TorusGeometry(0.086, 0.016, 12, 24, Math.PI * 0.88),
     palette.teamPrimary,
     'HelmetBrowGuard'
   );
-  browGuard.rotation.x = Math.PI / 2 + 0.12;
-  browGuard.rotation.z = -Math.PI * 0.025;
-  browGuard.position.set(0, 0.168, 0.012);
+  browGuard.rotation.x = Math.PI / 2 + 0.24;
+  browGuard.rotation.z = -Math.PI * 0.06;
+  browGuard.position.set(0, 0.166, -0.002);
   headgearGroup.add(browGuard);
 
   // Crown ventilation crest
   const crownCrest = makeMesh(
-    new THREE.BoxGeometry(0.036, 0.026, 0.155),
+    new THREE.BoxGeometry(0.034, 0.018, 0.135),
     palette.teamAccent,
     'HelmetCrownVent'
   );
-  crownCrest.position.set(0, 0.228, -0.01);
+  crownCrest.position.set(0, 0.226, -0.014);
   headgearGroup.add(crownCrest);
 
-  // Back-of-neck protective skirt
+  // Back-of-neck protective skirt (tucked smoothly flush under back dome)
   const neckGuard = makeMesh(
-    createCurvedArmorPlate(0.104, 0.112, 0.075, Math.PI * 0.62, Math.PI * 0.76, 0.02, 18),
+    createCurvedArmorPlate(0.09, 0.094, 0.056, Math.PI * 0.72, Math.PI * 0.56, 0.016, 18),
     palette.teamPrimary,
     'HelmetBackNeckGuard'
   );
-  neckGuard.position.set(0, 0.03, -0.01);
+  neckGuard.position.set(0, 0.038, -0.022);
   headgearGroup.add(neckGuard);
 
-  // Cheek guards + circular ear protectors with acoustic holes
+  // Smooth rounded cheek bolsters + circular ear protectors with acoustic holes
   [-1, 1].forEach((s) => {
     const cheek = makeMesh(
-      new THREE.BoxGeometry(0.026, 0.088, 0.076),
+      new THREE.CapsuleGeometry(0.017, 0.048, 8, 14),
       palette.teamPrimary,
       `HelmetCheek_${s > 0 ? 'L' : 'R'}`
     );
-    cheek.position.set(s * 0.092, 0.068, 0.034);
-    cheek.rotation.y = s * -0.25;
+    cheek.scale.set(0.85, 1.0, 1.15);
+    cheek.position.set(s * 0.082, 0.066, 0.038);
+    cheek.rotation.x = 0.65;
+    cheek.rotation.z = s * 0.2;
     headgearGroup.add(cheek);
 
     const earCup = makeMesh(
-      new THREE.CylinderGeometry(0.04, 0.042, 0.024, 20),
+      new THREE.CylinderGeometry(0.038, 0.04, 0.022, 20),
       palette.teamPrimary,
       `HelmetEarCup_${s > 0 ? 'L' : 'R'}`
     );
     earCup.rotation.z = Math.PI / 2;
-    earCup.position.set(s * 0.108, 0.098, -0.008);
+    earCup.position.set(s * 0.11, 0.098, -0.008);
     headgearGroup.add(earCup);
 
     const earRing = makeMesh(
-      new THREE.TorusGeometry(0.028, 0.005, 8, 20),
+      new THREE.TorusGeometry(0.026, 0.005, 8, 20),
       palette.gearWhitePad,
       `HelmetEarRing_${s > 0 ? 'L' : 'R'}`
     );
     earRing.rotation.y = Math.PI / 2;
-    earRing.position.set(s * 0.121, 0.098, -0.008);
+    earRing.position.set(s * 0.122, 0.098, -0.008);
     headgearGroup.add(earRing);
 
     const earHole = makeMesh(
-      new THREE.CylinderGeometry(0.015, 0.015, 0.008, 14),
+      new THREE.CylinderGeometry(0.014, 0.014, 0.008, 14),
       palette.gearStrapDark,
       `HelmetEarVent_${s > 0 ? 'L' : 'R'}`
     );
     earHole.rotation.z = Math.PI / 2;
-    earHole.position.set(s * 0.12, 0.098, -0.008);
+    earHole.position.set(s * 0.121, 0.098, -0.008);
     headgearGroup.add(earHole);
   });
 
