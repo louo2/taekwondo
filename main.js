@@ -53,7 +53,7 @@ let touchGamepadActive =
   (typeof window !== 'undefined' && window.innerWidth <= 1024);
 const pvpUiState = {
   onlineTab: 'host',
-  localP2Name: '紅方挑戰者',
+  localP2Name: '王必勝',
   roundSec: 75,
   fairStats: true,
   quickRoomCode: '',
@@ -672,7 +672,7 @@ function buildPvpFighterProfile(baseProfile, overrideName, side, useFairStats) {
   const fairStats = { speed: 75, power: 75, flexibility: 75, stamina: 78, balance: 75 };
   return {
     id: `${side}_pvp`,
-    name: (overrideName || baseProfile?.name || (side === 'blue' ? '青方選手' : '紅方選手')).slice(0, 14),
+    name: (overrideName || baseProfile?.name || (side === 'blue' ? '青方選手' : '王必勝')).slice(0, 14),
     belt: baseProfile?.belt || '黑帶二段',
     stats: useFairStats ? fairStats : { ...(baseProfile?.stats || fairStats) },
     appearance: {
@@ -894,7 +894,7 @@ function renderPvpView() {
   document.getElementById('btn-start-local-2p')?.addEventListener('click', () => {
     sound.unlock();
     const p1Name = document.getElementById('pvp-local-p1')?.value.trim() || career.player.name;
-    const p2Name = document.getElementById('pvp-local-p2')?.value.trim() || '紅方挑戰者';
+    const p2Name = document.getElementById('pvp-local-p2')?.value.trim() || '王必勝';
     pvpUiState.localP2Name = p2Name;
     const useFair = document.getElementById('pvp-fair-stats')?.checked ?? true;
     const roundSec = Number(document.getElementById('pvp-round-sec')?.value) || 75;
