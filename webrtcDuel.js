@@ -1,15 +1,17 @@
 /**
  * Serverless WebRTC P2P Duel Transport
  * Works directly on static hosting (e.g., GitHub Pages) via ICE-complete
- * Invite/Response tokens + dual DataChannels (reliable control + fast state).
+ * Invite/Response tokens + dual DataChannels (reliable control + fast state),
+ * and browser-compatible MQTT-over-WSS quick room signaling.
  */
+
+import { openMqttSignalChannel } from './mqttSignal.js';
 
 const ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
 ];
 
-const DEFAULT_SIGNAL_SERVER = 'https://ntfy.sh';
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export function generateRoomCode(len = 6) {
@@ -126,7 +128,8 @@ export function createWebRTCDuelSession({
   let stateCh = null;
   let remoteProfile = null;
   let pingTimer = null;
-  let signalEs = null;
+  let signalChannel = null;
+  let helloTimer = null;
   let closed = false;
   let connectedFired = false;
 
@@ -135,11 +138,15 @@ export function createWebRTCDuelSession({
   }
 
   function closeSignalStream() {
-    if (signalEs) {
+    if (helloTimer) {
+      clearInterval(helloTimer);
+      helloTimer = null;
+    }
+    if (signalChannel) {
       try {
-        signalEs.close();
+        signalChannel.close();
       } catch {}
-      signalEs = null;
+      signalChannel = null;
     }
   }
 
@@ -292,49 +299,60 @@ export function createWebRTCDuelSession({
     return { guestProfile: remoteProfile };
   }
 
-  async function publishSignal(topic, body) {
-    const res = await fetch(`${DEFAULT_SIGNAL_SERVER}/${encodeURIComponent(topic)}`, {
-      method: 'POST',
-      body: JSON.stringify({ ...body, senderId: clientId }),
-    });
-    if (!res.ok) {
-      throw new Error(`公共信令回應錯誤 (${res.status})`);
-    }
-  }
-
   async function hostQuickRoom(roomCode) {
+    if (typeof globalThis.WebSocket !== 'function') {
+      throw new Error('瀏覽器不支援 WebSocket，請改用下方手動代碼連線');
+    }
     const clean = normalizeRoomCode(roomCode) || generateRoomCode();
-    const topic = roomTopic(clean);
+    const baseTopic = roomTopic(clean);
     const offerToken = await createHostOffer();
     let answerApplied = false;
 
-    emitStatus(`房間 ${clean} 已建立，正在上傳房間資訊...`, 'waiting');
-    await publishSignal(topic, { kind: 'offer', token: offerToken });
-
-    if (typeof globalThis.EventSource !== 'function') {
-      throw new Error('瀏覽器不支援 EventSource，請改用下方手動代碼連線');
-    }
-
+    emitStatus(`房間 ${clean} 正在連線公共信令頻道...`, 'waiting');
     closeSignalStream();
-    signalEs = new EventSource(`${DEFAULT_SIGNAL_SERVER}/${encodeURIComponent(topic)}/sse?since=1m`);
-    signalEs.onmessage = async (ev) => {
-      if (closed || answerApplied) return;
-      const msg = parseNtfySseData(ev.data);
-      if (!msg || msg.senderId === clientId) return;
 
-      if (msg.kind === 'hello') {
-        // Re-publish offer if a guest asks or joined just before stream settled
-        publishSignal(topic, { kind: 'offer', token: offerToken }).catch(() => {});
-      } else if (msg.kind === 'answer' && msg.token) {
-        answerApplied = true;
-        try {
-          await acceptAnswerAsHost(msg.token);
-        } catch (err) {
-          answerApplied = false;
-          emitStatus(`握手失敗：${err.message}`, 'closed');
-        }
-      }
+    const connectHostChannel = async () => {
+      if (closed || connectedFired || answerApplied) return;
+      signalChannel = await openMqttSignalChannel({
+        topicFilter: `${baseTopic}/#`,
+        clientId: `h-${clientId}`,
+        onMessage: async (msg) => {
+          if (closed || answerApplied) return;
+          if (!msg || msg.senderId === clientId) return;
+
+          if (msg.kind === 'hello') {
+            signalChannel?.publish(`${baseTopic}/signal`, {
+              kind: 'offer',
+              token: offerToken,
+              senderId: clientId,
+            });
+          } else if (msg.kind === 'answer' && msg.token) {
+            answerApplied = true;
+            try {
+              await acceptAnswerAsHost(msg.token);
+            } catch (err) {
+              answerApplied = false;
+              emitStatus(`握手失敗：${err.message}`, 'closed');
+            }
+          }
+        },
+        onDisconnect: () => {
+          if (!closed && !connectedFired && !answerApplied) {
+            setTimeout(() => {
+              connectHostChannel().catch(() => {});
+            }, 1200);
+          }
+        },
+      });
+
+      signalChannel.publish(`${baseTopic}/signal`, {
+        kind: 'offer',
+        token: offerToken,
+        senderId: clientId,
+      });
     };
+
+    await connectHostChannel();
 
     emitStatus(`房間 ${clean} 等待挑戰者加入（朋友輸入房號或點擊連結即可開戰）`, 'waiting');
     return { roomCode: clean, offerToken };
@@ -345,54 +363,85 @@ export function createWebRTCDuelSession({
     if (clean.length < 4) {
       throw new Error('請輸入至少 4 碼的房號');
     }
-    const topic = roomTopic(clean);
-    if (typeof globalThis.EventSource !== 'function') {
-      throw new Error('瀏覽器不支援 EventSource，請改用下方手動代碼連線');
+    const baseTopic = roomTopic(clean);
+    if (typeof globalThis.WebSocket !== 'function') {
+      throw new Error('瀏覽器不支援 WebSocket，請改用下方手動代碼連線');
     }
 
-    emitStatus(`正在搜尋房間 ${clean}...`, 'gathering');
+    emitStatus(`正在連線信令頻道搜尋房間 ${clean}...`, 'gathering');
     closeSignalStream();
 
     return new Promise((resolve, reject) => {
       let handledOffer = false;
-      const timer = setTimeout(() => {
-        if (!handledOffer && !closed) {
-          closeSignalStream();
-          reject(new Error(`找不到房間 ${clean} 或房主尚未建立房間`));
-        }
-      }, timeoutMs);
+      let timer = null;
 
-      signalEs = new EventSource(`${DEFAULT_SIGNAL_SERVER}/${encodeURIComponent(topic)}/sse?since=15m`);
-
-      signalEs.onopen = () => {
-        // Nudge host in case offer aged out or host re-listens
-        publishSignal(topic, { kind: 'hello' }).catch(() => {});
+      const finishError = (err) => {
+        clearTimeout(timer);
+        closeSignalStream();
+        reject(err);
       };
 
-      signalEs.onmessage = async (ev) => {
+      const onSignalMessage = async (msg) => {
         if (closed || handledOffer) return;
-        const msg = parseNtfySseData(ev.data);
         if (!msg || msg.senderId === clientId) return;
 
         if (msg.kind === 'offer' && msg.token) {
           handledOffer = true;
           clearTimeout(timer);
+          if (helloTimer) {
+            clearInterval(helloTimer);
+            helloTimer = null;
+          }
           try {
             const res = await acceptOfferAsGuest(msg.token);
             emitStatus(`已找到房間 ${clean}，正在自動完成雙人握手...`, 'connecting');
-            await publishSignal(topic, { kind: 'answer', token: res.answerToken });
+            const sent = signalChannel?.publish(`${baseTopic}/signal`, {
+              kind: 'answer',
+              token: res.answerToken,
+              senderId: clientId,
+            });
+            if (!sent) {
+              throw new Error('信令連線已中斷，請重新加入房間');
+            }
             resolve({ roomCode: clean, ...res });
           } catch (err) {
-            reject(err);
+            finishError(err);
           }
         }
       };
 
-      signalEs.onerror = () => {
-        if (!handledOffer && !closed) {
-          emitStatus('信令通道連線重試中...', 'gathering');
-        }
-      };
+      openMqttSignalChannel({
+        topicFilter: `${baseTopic}/#`,
+        clientId: `g-${clientId}`,
+        onMessage: onSignalMessage,
+      })
+        .then((ch) => {
+          if (closed) {
+            ch.close();
+            return;
+          }
+          signalChannel = ch;
+          timer = setTimeout(() => {
+            if (!handledOffer && !closed) {
+              finishError(new Error(`找不到房間 ${clean} 或房主尚未建立房間`));
+            }
+          }, timeoutMs);
+
+          const sendHello = () => {
+            if (!handledOffer && !closed) {
+              signalChannel?.publish(`${baseTopic}/signal`, {
+                kind: 'hello',
+                senderId: clientId,
+              });
+            }
+          };
+
+          sendHello();
+          helloTimer = setInterval(sendHello, 1500);
+        })
+        .catch((err) => {
+          finishError(err);
+        });
     });
   }
 
