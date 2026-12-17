@@ -43,7 +43,10 @@ export function createSoundEngine() {
       muted = Boolean(val);
     },
     unlock() {
-      ensureContext();
+      return ensureContext();
+    },
+    getContext() {
+      return ensureContext();
     },
     playWhoosh(isSpin = false) {
       const ac = ensureContext();

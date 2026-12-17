@@ -97,37 +97,37 @@ export function updateAI(ai, self, opponent, matchRules, dt) {
     return { moveDir: ai.moveIntent, isGuarding: ai.guardIntent };
   }
 
-  // Reactive defense against opponent's active attack
+  // Reactive defense against opponent's active attack (restrained so player strikes can land)
   if (opponent.state === 'attack' && opponent.attackId && self.state !== 'attack') {
     const oppTech = TECHNIQUES[opponent.attackId];
     const oppTimings = getEffectiveAttackTimings(opponent, oppTech);
-    const inDangerRange = dist <= oppTech.reach + 0.22;
-    const isEarlyStartup = opponent.attackElapsed < oppTimings.startup * 0.9;
+    const inDangerRange = dist <= oppTech.reach + 0.16;
+    const isEarlyStartup = opponent.attackElapsed < oppTimings.startup * 0.68;
 
-    if (inDangerRange && isEarlyStartup && ai.decisionCooldown <= 0.05) {
+    if (inDangerRange && isEarlyStartup && ai.decisionCooldown <= 0.02) {
       const reactRoll = Math.random();
-      if (reactRoll < p.difficulty * 0.55) {
+      if (reactRoll < p.difficulty * 0.28) {
         // Counter-attack or evade!
-        if (oppTech.target === 'head' && Math.random() < 0.52) {
+        if (oppTech.target === 'head' && Math.random() < 0.45) {
           startUtilityAction(self, 'lean_back');
-          ai.decisionCooldown = 0.28;
+          ai.decisionCooldown = 0.48;
           return { moveDir: 0, isGuarding: false };
         }
-        if (p.style === 'counter_spin' && Math.random() < 0.55) {
+        if (p.style === 'counter_spin' && Math.random() < 0.45) {
           startTechnique(self, 'back_kick');
-          ai.decisionCooldown = 0.42;
+          ai.decisionCooldown = 0.62;
           return { moveDir: 0, isGuarding: false };
         }
-        if (Math.random() < 0.48) {
+        if (Math.random() < 0.42) {
           startTechnique(self, 'cut_kick');
-          ai.decisionCooldown = 0.38;
+          ai.decisionCooldown = 0.58;
           return { moveDir: 0, isGuarding: false };
         }
       }
-      if (reactRoll < p.defense + p.difficulty * 0.25) {
+      if (reactRoll < p.defense * 0.55 + p.difficulty * 0.12) {
         ai.guardIntent = true;
         ai.moveIntent = -toOpp * 0.45;
-        ai.decisionCooldown = 0.24;
+        ai.decisionCooldown = 0.36;
         return { moveDir: ai.moveIntent, isGuarding: true };
       }
     }
@@ -137,9 +137,9 @@ export function updateAI(ai, self, opponent, matchRules, dt) {
     return { moveDir: ai.moveIntent, isGuarding: ai.guardIntent };
   }
 
-  // Periodic tactical decision
-  const baseThinkTime = 0.34 - p.difficulty * 0.19; // 0.15s..0.34s
-  ai.decisionCooldown = baseThinkTime * (0.75 + Math.random() * 0.5);
+  // Periodic tactical decision (relaxed cadence so players have clear openings)
+  const baseThinkTime = 0.52 - p.difficulty * 0.22; // 0.38s..0.52s
+  ai.decisionCooldown = baseThinkTime * (0.8 + Math.random() * 0.45);
   ai.guardIntent = false;
 
   // Choose preferred engagement distance by fighting style
@@ -179,6 +179,7 @@ export function updateAI(ai, self, opponent, matchRules, dt) {
     if (techChoice) {
       startTechnique(self, techChoice);
       ai.moveIntent = 0;
+      ai.decisionCooldown = 0.55 - p.difficulty * 0.18;
       return { moveDir: 0, isGuarding: false };
     }
   }

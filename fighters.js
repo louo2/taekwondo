@@ -74,9 +74,9 @@ export const OPPONENTS = [
     quote: '「先用中端旋踢測距離，小心別踏出界線喔！」',
     xpReward: 45,
     rankReward: 30,
-    stats: { speed: 54, power: 52, flexibility: 50, stamina: 58, balance: 55 },
+    stats: { speed: 40, power: 38, flexibility: 40, stamina: 46, balance: 44 },
     appearance: { skin: '#eac2a2', hair: '#1e293b', dobokTrim: '#2563eb', heightScale: 0.97 },
-    aiProfile: { difficulty: 0.32, style: 'balanced_tactician', aggression: 0.45, defense: 0.4, headBias: 0.18, spinBias: 0.08, feintRate: 0.12 },
+    aiProfile: { difficulty: 0.18, style: 'balanced_tactician', aggression: 0.28, defense: 0.22, headBias: 0.12, spinBias: 0.04, feintRate: 0.06 },
   },
   {
     id: 'chen_coach',
@@ -90,9 +90,9 @@ export const OPPONENTS = [
     quote: '「跆拳道不是亂踢，每一腳都要踩在電子感應的甜點上。」',
     xpReward: 70,
     rankReward: 50,
-    stats: { speed: 60, power: 64, flexibility: 58, stamina: 66, balance: 68 },
+    stats: { speed: 46, power: 48, flexibility: 45, stamina: 52, balance: 54 },
     appearance: { skin: '#dfb28c', hair: '#111827', dobokTrim: '#0f172a', heightScale: 1.01 },
-    aiProfile: { difficulty: 0.46, style: 'cut_zoning', aggression: 0.5, defense: 0.58, headBias: 0.25, spinBias: 0.18, feintRate: 0.2 },
+    aiProfile: { difficulty: 0.26, style: 'cut_zoning', aggression: 0.32, defense: 0.34, headBias: 0.16, spinBias: 0.1, feintRate: 0.1 },
   },
 
   // 2. 南部大學甲組體育館
@@ -108,9 +108,9 @@ export const OPPONENTS = [
     quote: '「只要你敢往前跨步，我的前腳側踢就會先頂在你的護具上。」',
     xpReward: 85,
     rankReward: 60,
-    stats: { speed: 70, power: 60, flexibility: 66, stamina: 68, balance: 62 },
+    stats: { speed: 54, power: 48, flexibility: 52, stamina: 54, balance: 50 },
     appearance: { skin: '#e6ba96', hair: '#27272a', dobokTrim: '#0f172a', heightScale: 1.02 },
-    aiProfile: { difficulty: 0.54, style: 'cut_zoning', aggression: 0.58, defense: 0.55, headBias: 0.34, spinBias: 0.15, feintRate: 0.3 },
+    aiProfile: { difficulty: 0.32, style: 'cut_zoning', aggression: 0.36, defense: 0.32, headBias: 0.22, spinBias: 0.1, feintRate: 0.15 },
   },
   {
     id: 'zhang_wei',
@@ -124,9 +124,9 @@ export const OPPONENTS = [
     quote: '「貼進來就別想好好起腳！正拳配近身旋踢才是王道！」',
     xpReward: 95,
     rankReward: 65,
-    stats: { speed: 63, power: 76, flexibility: 55, stamina: 74, balance: 70 },
+    stats: { speed: 50, power: 58, flexibility: 46, stamina: 58, balance: 56 },
     appearance: { skin: '#d9a77e', hair: '#18181b', dobokTrim: '#111827', heightScale: 1.04 },
-    aiProfile: { difficulty: 0.58, style: 'pressure_brawler', aggression: 0.74, defense: 0.48, headBias: 0.22, spinBias: 0.22, feintRate: 0.18 },
+    aiProfile: { difficulty: 0.35, style: 'pressure_brawler', aggression: 0.46, defense: 0.28, headBias: 0.16, spinBias: 0.14, feintRate: 0.1 },
   },
 
   // 3. 左營國家隊訓練中心
@@ -142,9 +142,9 @@ export const OPPONENTS = [
     quote: '「護具防得住胸口，但你的下巴守得住我的上端下劈嗎？」',
     xpReward: 130,
     rankReward: 90,
-    stats: { speed: 78, power: 68, flexibility: 86, stamina: 74, balance: 72 },
+    stats: { speed: 60, power: 54, flexibility: 68, stamina: 60, balance: 58 },
     appearance: { skin: '#f0cbb0', hair: '#1f2937', dobokTrim: '#111827', heightScale: 0.99 },
-    aiProfile: { difficulty: 0.68, style: 'head_hunter', aggression: 0.62, defense: 0.6, headBias: 0.68, spinBias: 0.28, feintRate: 0.36 },
+    aiProfile: { difficulty: 0.42, style: 'head_hunter', aggression: 0.42, defense: 0.38, headBias: 0.48, spinBias: 0.18, feintRate: 0.2 },
   },
   {
     id: 'kuo_heng',
@@ -158,9 +158,9 @@ export const OPPONENTS = [
     quote: '「你攻得越急，我的轉身後踢4分就拿得越輕鬆。」',
     xpReward: 145,
     rankReward: 100,
-    stats: { speed: 74, power: 80, flexibility: 74, stamina: 78, balance: 80 },
+    stats: { speed: 58, power: 62, flexibility: 60, stamina: 62, balance: 64 },
     appearance: { skin: '#dfb18c', hair: '#0f172a', dobokTrim: '#111827', heightScale: 1.03 },
-    aiProfile: { difficulty: 0.72, style: 'counter_spin', aggression: 0.54, defense: 0.72, headBias: 0.38, spinBias: 0.56, feintRate: 0.32 },
+    aiProfile: { difficulty: 0.45, style: 'counter_spin', aggression: 0.38, defense: 0.44, headBias: 0.28, spinBias: 0.36, feintRate: 0.18 },
   },
 
   // 4. 首爾江南國技院交流館
@@ -176,9 +176,9 @@ export const OPPONENTS = [
     quote: '「腳步不要停！用假動作騙出你的防守，再送你一記360旋風踢。」',
     xpReward: 175,
     rankReward: 120,
-    stats: { speed: 84, power: 74, flexibility: 82, stamina: 82, balance: 78 },
+    stats: { speed: 66, power: 60, flexibility: 66, stamina: 66, balance: 64 },
     appearance: { skin: '#f1cfb4', hair: '#1e1b4b', dobokTrim: '#0f172a', heightScale: 1.01 },
-    aiProfile: { difficulty: 0.78, style: 'head_hunter', aggression: 0.72, defense: 0.66, headBias: 0.56, spinBias: 0.48, feintRate: 0.55 },
+    aiProfile: { difficulty: 0.48, style: 'head_hunter', aggression: 0.48, defense: 0.42, headBias: 0.42, spinBias: 0.3, feintRate: 0.28 },
   },
   {
     id: 'kim_seojin',
@@ -192,9 +192,9 @@ export const OPPONENTS = [
     quote: '「控制八角場中心，用每一秒的節奏差把對手逼到警戒線。」',
     xpReward: 205,
     rankReward: 140,
-    stats: { speed: 83, power: 82, flexibility: 85, stamina: 86, balance: 85 },
+    stats: { speed: 66, power: 65, flexibility: 68, stamina: 68, balance: 68 },
     appearance: { skin: '#edd0b6', hair: '#111827', dobokTrim: '#000000', heightScale: 1.02 },
-    aiProfile: { difficulty: 0.83, style: 'balanced_tactician', aggression: 0.68, defense: 0.76, headBias: 0.5, spinBias: 0.45, feintRate: 0.45 },
+    aiProfile: { difficulty: 0.52, style: 'balanced_tactician', aggression: 0.46, defense: 0.48, headBias: 0.38, spinBias: 0.3, feintRate: 0.25 },
   },
 
   // 5. 德黑蘭鋼鐵反擊學院
@@ -210,9 +210,9 @@ export const OPPONENTS = [
     quote: '「我的距離比你多二十公分，還沒碰到我之前你已經失分了。」',
     xpReward: 230,
     rankReward: 160,
-    stats: { speed: 79, power: 86, flexibility: 90, stamina: 84, balance: 82 },
+    stats: { speed: 64, power: 68, flexibility: 72, stamina: 68, balance: 66 },
     appearance: { skin: '#d8a47c', hair: '#09090b', dobokTrim: '#0f172a', heightScale: 1.08 },
-    aiProfile: { difficulty: 0.86, style: 'cut_zoning', aggression: 0.62, defense: 0.78, headBias: 0.64, spinBias: 0.4, feintRate: 0.35 },
+    aiProfile: { difficulty: 0.55, style: 'cut_zoning', aggression: 0.44, defense: 0.5, headBias: 0.46, spinBias: 0.26, feintRate: 0.2 },
   },
   {
     id: 'amir_hosseini',
@@ -226,9 +226,9 @@ export const OPPONENTS = [
     quote: '「我的轉身後踢連大獎賽冠軍都不敢硬接。」',
     xpReward: 260,
     rankReward: 185,
-    stats: { speed: 80, power: 92, flexibility: 82, stamina: 88, balance: 90 },
+    stats: { speed: 65, power: 72, flexibility: 66, stamina: 70, balance: 72 },
     appearance: { skin: '#cf9b72', hair: '#111827', dobokTrim: '#000000', heightScale: 1.07 },
-    aiProfile: { difficulty: 0.89, style: 'counter_spin', aggression: 0.66, defense: 0.82, headBias: 0.45, spinBias: 0.68, feintRate: 0.3 },
+    aiProfile: { difficulty: 0.58, style: 'counter_spin', aggression: 0.48, defense: 0.52, headBias: 0.34, spinBias: 0.44, feintRate: 0.2 },
   },
 
   // 6. 歐洲奧運菁英競技館
@@ -244,9 +244,9 @@ export const OPPONENTS = [
     quote: '「在高強度對抗下，只有最冷靜的體力管理能撐到第三回合。」',
     xpReward: 300,
     rankReward: 210,
-    stats: { speed: 89, power: 88, flexibility: 88, stamina: 92, balance: 88 },
+    stats: { speed: 71, power: 70, flexibility: 70, stamina: 74, balance: 72 },
     appearance: { skin: '#f5d5be', hair: '#92400e', dobokTrim: '#0f172a', heightScale: 1.05 },
-    aiProfile: { difficulty: 0.91, style: 'pressure_brawler', aggression: 0.78, defense: 0.76, headBias: 0.56, spinBias: 0.44, feintRate: 0.46 },
+    aiProfile: { difficulty: 0.6, style: 'pressure_brawler', aggression: 0.54, defense: 0.5, headBias: 0.42, spinBias: 0.3, feintRate: 0.28 },
   },
   {
     id: 'lee_taehyun',
@@ -260,9 +260,9 @@ export const OPPONENTS = [
     quote: '「來吧！展現你所有的踢技與戰術，讓我看看你能拿下幾分！」',
     xpReward: 380,
     rankReward: 260,
-    stats: { speed: 94, power: 90, flexibility: 94, stamina: 94, balance: 93 },
+    stats: { speed: 75, power: 72, flexibility: 76, stamina: 76, balance: 75 },
     appearance: { skin: '#efd0b5', hair: '#0f172a', dobokTrim: '#ca8a04', heightScale: 1.03 },
-    aiProfile: { difficulty: 0.95, style: 'balanced_tactician', aggression: 0.76, defense: 0.86, headBias: 0.62, spinBias: 0.55, feintRate: 0.52 },
+    aiProfile: { difficulty: 0.64, style: 'balanced_tactician', aggression: 0.56, defense: 0.56, headBias: 0.46, spinBias: 0.36, feintRate: 0.3 },
   },
 ];
 
@@ -275,9 +275,9 @@ export const TOURNAMENT_WILDCARDS = [
     country: '泰國',
     belt: '黑帶三段',
     styleLabel: '靈動閃擊',
-    stats: { speed: 77, power: 70, flexibility: 78, stamina: 76, balance: 74 },
+    stats: { speed: 60, power: 56, flexibility: 62, stamina: 60, balance: 58 },
     appearance: { skin: '#d29c72', hair: '#111827', dobokTrim: '#111827', heightScale: 0.98 },
-    aiProfile: { difficulty: 0.66, style: 'head_hunter', aggression: 0.64, defense: 0.58, headBias: 0.54, spinBias: 0.34, feintRate: 0.42 },
+    aiProfile: { difficulty: 0.4, style: 'head_hunter', aggression: 0.44, defense: 0.36, headBias: 0.4, spinBias: 0.22, feintRate: 0.22 },
   },
   {
     id: 'elena_spain',
@@ -286,9 +286,9 @@ export const TOURNAMENT_WILDCARDS = [
     country: '西班牙',
     belt: '黑帶四段',
     styleLabel: '雙重前腳控制',
-    stats: { speed: 82, power: 76, flexibility: 86, stamina: 80, balance: 79 },
+    stats: { speed: 64, power: 60, flexibility: 68, stamina: 64, balance: 62 },
     appearance: { skin: '#ecc3a4', hair: '#451a03', dobokTrim: '#111827', heightScale: 1.01 },
-    aiProfile: { difficulty: 0.79, style: 'cut_zoning', aggression: 0.6, defense: 0.72, headBias: 0.52, spinBias: 0.36, feintRate: 0.4 },
+    aiProfile: { difficulty: 0.48, style: 'cut_zoning', aggression: 0.42, defense: 0.46, headBias: 0.38, spinBias: 0.24, feintRate: 0.22 },
   },
 ];
 

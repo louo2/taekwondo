@@ -76,24 +76,24 @@ export function renderMatchCanvas(canvas, engine) {
 function drawArcadeStageBackdrop(ctx, w, h, floorY, parallaxX) {
   const matHorizonY = floorY - 58;
 
-  // Bright, Airy Sunlit Dojang Wall
+  // Deep Slate-Indigo Dojang Arena Wall (high contrast behind white dobok & white cyber armor)
   const bg = ctx.createLinearGradient(-120, 0, -120, matHorizonY);
-  bg.addColorStop(0, '#fcfaf5');
-  bg.addColorStop(0.75, '#f4f1ea');
-  bg.addColorStop(1, '#eae6dc');
+  bg.addColorStop(0, '#131d31');
+  bg.addColorStop(0.65, '#1d2b46');
+  bg.addColorStop(1, '#273857');
   ctx.fillStyle = bg;
   ctx.fillRect(-160, -80, w + 320, matHorizonY + 100);
 
   ctx.save();
   ctx.translate(parallaxX * 0.35, 0);
 
-  // Subtle Dojang upper ceiling beam so top of frame feels grounded
-  ctx.fillStyle = '#e5dccb';
+  // Dark Architectural Ceiling Beam & Gold Arena Trim
+  ctx.fillStyle = '#0c1322';
   ctx.fillRect(-160, -40, w + 320, 56);
-  ctx.fillStyle = '#cfc2ad';
+  ctx.fillStyle = '#92400e';
   ctx.fillRect(-160, 14, w + 320, 4);
 
-  // Three Large Sunlit Frosted Dojang Windows with Vertical Slats
+  // Three Large Evening-Lit Dojang Windows with Subtle Dusk Glass & Warm Wood Mullions
   const winW = 240;
   const winY = 44;
   const winH = Math.max(170, matHorizonY - 28 - winY);
@@ -101,19 +101,19 @@ function drawArcadeStageBackdrop(ctx, w, h, floorY, parallaxX) {
 
   for (const wx of winPositions) {
     const winGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
-    winGrad.addColorStop(0, '#eef2f7');
-    winGrad.addColorStop(1, '#e2e8f0');
+    winGrad.addColorStop(0, '#233554');
+    winGrad.addColorStop(1, '#1a2740');
     ctx.fillStyle = winGrad;
     ctx.fillRect(wx, winY, winW, winH);
 
-    // Warm daylight shafts inside window
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    // Muted vertical screen slats (keeps contrast dark behind white uniforms)
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.10)';
     for (let sx = wx + 18; sx < wx + winW - 12; sx += 38) {
       ctx.fillRect(sx, winY + 8, 22, winH - 16);
     }
 
-    // Warm Dojang wood-toned window mullions & outer sill
-    ctx.strokeStyle = '#d6cbb8';
+    // Warm Dojang cedar window mullions & outer sill
+    ctx.strokeStyle = '#6d4c33';
     ctx.lineWidth = 3;
     ctx.strokeRect(wx, winY, winW, winH);
     ctx.lineWidth = 1.5;
@@ -123,8 +123,8 @@ function drawArcadeStageBackdrop(ctx, w, h, floorY, parallaxX) {
     ctx.stroke();
   }
 
-  // Subtle Diagonal Sunlight Beams across the Dojang
-  ctx.fillStyle = 'rgba(255, 253, 245, 0.36)';
+  // Soft Arena Overhead Spotlight Cone (gentle cool-blue glow, never washing out white armor)
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
   ctx.beginPath();
   ctx.moveTo(w * 0.25, -40);
   ctx.lineTo(w * 0.42, -40);
@@ -136,14 +136,14 @@ function drawArcadeStageBackdrop(ctx, w, h, floorY, parallaxX) {
   // Center Taeguk / WT Championship Crest Plaque (positioned cleanly in upper gallery zone)
   const crestX = w * 0.5;
   const crestY = 92;
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
   ctx.beginPath();
   ctx.roundRect(crestX - 106, crestY - 35, 216, 78, 10);
   ctx.fill();
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
-  ctx.strokeStyle = '#2563eb';
-  ctx.lineWidth = 2.5;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(crestX - 108, crestY - 38, 216, 76, 10);
   ctx.fill();
@@ -173,32 +173,32 @@ function drawArcadeStageBackdrop(ctx, w, h, floorY, parallaxX) {
   ctx.beginPath();
   ctx.arc(8.5, 0, 8.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(0, 0, 17.5, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 12px "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('世界跆拳道對打錦標賽', crestX, crestY + 26);
 
   // Side Plaques (Clean corner badges: 藍 / 紅)
-  drawSideBanner(ctx, crestX - 208, crestY - 26, '#2563eb', '藍');
-  drawSideBanner(ctx, crestX + 144, crestY - 26, '#dc2626', '紅');
+  drawSideBanner(ctx, crestX - 208, crestY - 26, '#3b82f6', '藍');
+  drawSideBanner(ctx, crestX + 144, crestY - 26, '#ef4444', '紅');
 
-  // Warm Terracotta-Cedar Dojang Wainscoting along mat edge
-  ctx.fillStyle = '#d97757';
+  // Rich Cedar-Mahogany Dojang Wainscoting along mat edge
+  ctx.fillStyle = '#6e3b26';
   ctx.fillRect(-160, matHorizonY - 28, w + 320, 28);
-  ctx.fillStyle = 'rgba(120, 42, 24, 0.16)';
+  ctx.fillStyle = 'rgba(15, 10, 8, 0.28)';
   for (let px = -140; px < w + 160; px += 64) {
     ctx.fillRect(px, matHorizonY - 26, 2, 24);
   }
-  ctx.fillStyle = '#b9553b';
+  ctx.fillStyle = '#4a2515';
   ctx.fillRect(-160, matHorizonY - 5, w + 320, 5);
-  ctx.fillStyle = 'rgba(255, 248, 238, 0.45)';
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.30)';
   ctx.fillRect(-160, matHorizonY - 28, w + 320, 2.5);
 
   ctx.restore();
@@ -207,12 +207,12 @@ function drawArcadeStageBackdrop(ctx, w, h, floorY, parallaxX) {
 function drawSideBanner(ctx, x, y, color, label) {
   const bw = 64;
   const bh = 52;
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
   ctx.beginPath();
   ctx.roundRect(x + 2, y + 3, bw, bh, 9);
   ctx.fill();
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
   ctx.strokeStyle = color;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -225,7 +225,7 @@ function drawSideBanner(ctx, x, y, color, label) {
   ctx.roundRect(x + 6, y + 5, bw - 12, 7, 3.5);
   ctx.fill();
 
-  ctx.fillStyle = color;
+  ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 24px "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

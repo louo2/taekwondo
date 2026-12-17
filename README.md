@@ -7,7 +7,7 @@
 ## 啟用 GitHub Pages 線上遊玩步驟
 
 1. 在 GitHub 建立新 Repository（建議設為 **Public**）。
-2. 全選本資料夾內的所有檔案（共 18 個檔案，含 `.nojekyll`、`index.html`、`styles.css`、`*.js` 等）上傳至 Repository 根目錄並 Commit。
+2. 全選本資料夾內的所有檔案（共 27 個檔案，含 `.nojekyll`、`index.html`、`styles.css`、`*.js` 等）上傳至 Repository 根目錄並 Commit。
 3. 前往 **Settings → Pages → Build and deployment**：
    - **Source** 選擇 **Deploy from a branch**
    - **Branch** 選擇 **main**（或 **master**）與 **/ (root)**，按 **Save**。
