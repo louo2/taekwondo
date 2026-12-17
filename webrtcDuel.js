@@ -86,6 +86,41 @@ export function decodeSignalToken(token, expectedPrefix = null) {
   return { prefix, payload: JSON.parse(json) };
 }
 
+function sanitizeRemoteProfile(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const clampStat = (v, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(10, Math.min(120, n)) : fallback;
+  };
+  const srcStats = src.stats && typeof src.stats === 'object' ? src.stats : {};
+  const srcApp = src.appearance && typeof src.appearance === 'object' ? src.appearance : {};
+  const validModes = ['full', 'noHeadgear', 'dobokOnly', 'armor'];
+  return {
+    name: String(src.name || '線上對手').trim().slice(0, 14) || '線上對手',
+    belt: String(src.belt || '黑帶二段').trim().slice(0, 16) || '黑帶二段',
+    stats: {
+      speed: clampStat(srcStats.speed, 75),
+      power: clampStat(srcStats.power, 75),
+      flexibility: clampStat(srcStats.flexibility, 75),
+      stamina: clampStat(srcStats.stamina, 78),
+      balance: clampStat(srcStats.balance, 75),
+    },
+    appearance: {
+      gearMode: validModes.includes(srcApp.gearMode) ? srcApp.gearMode : 'full',
+      heightScale: Number.isFinite(Number(srcApp.heightScale))
+        ? Math.max(0.85, Math.min(1.15, Number(srcApp.heightScale)))
+        : 1.0,
+    },
+  };
+}
+
+function validateSdp(sdp, expectedType) {
+  if (!sdp || typeof sdp !== 'object' || sdp.type !== expectedType || typeof sdp.sdp !== 'string') {
+    throw new Error('連線 SDP 訊號格式不正確');
+  }
+  return { type: sdp.type, sdp: sdp.sdp };
+}
+
 function waitForIceGathering(pc, timeoutMs = 2600) {
   if (pc.iceGatheringState === 'complete') {
     return Promise.resolve();
@@ -268,8 +303,14 @@ export function createWebRTCDuelSession({
   async function acceptOfferAsGuest(offerToken) {
     role = 'guest';
     const { payload } = decodeSignalToken(offerToken, 'TKD-OFFER');
-    remoteProfile = payload.profile;
-    if (payload.rulesConfig) rulesConfig = payload.rulesConfig;
+    const remoteSdp = validateSdp(payload?.sdp, 'offer');
+    remoteProfile = sanitizeRemoteProfile(payload?.profile);
+    if (payload?.rulesConfig && typeof payload.rulesConfig === 'object') {
+      const roundDur = Number(payload.rulesConfig.roundDurationSec);
+      rulesConfig = {
+        roundDurationSec: Number.isFinite(roundDur) ? Math.max(30, Math.min(180, roundDur)) : 75,
+      };
+    }
 
     pc.ondatachannel = (ev) => {
       if (ev.channel.label === 'tkd-control') attachControlChannel(ev.channel);
@@ -277,7 +318,7 @@ export function createWebRTCDuelSession({
     };
 
     emitStatus('正在建立連線並產生回應碼...', 'gathering');
-    await pc.setRemoteDescription(payload.sdp);
+    await pc.setRemoteDescription(remoteSdp);
     const answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
     await waitForIceGathering(pc);
@@ -293,9 +334,10 @@ export function createWebRTCDuelSession({
   async function acceptAnswerAsHost(answerToken) {
     if (role !== 'host') throw new Error('只有房主端可以接收回應碼');
     const { payload } = decodeSignalToken(answerToken, 'TKD-ANSWER');
-    remoteProfile = payload.profile;
+    const remoteSdp = validateSdp(payload?.sdp, 'answer');
+    remoteProfile = sanitizeRemoteProfile(payload?.profile);
     emitStatus('正在與挑戰者握手連線...', 'connecting');
-    await pc.setRemoteDescription(payload.sdp);
+    await pc.setRemoteDescription(remoteSdp);
     return { guestProfile: remoteProfile };
   }
 

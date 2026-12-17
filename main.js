@@ -175,7 +175,7 @@ function switchView(viewName) {
 function renderHeader() {
   const p = career.player;
   headerPlayerPill.innerHTML = `
-    <span>🥋 <strong>${escapeHtml(p.name)}</strong> (${p.belt})</span>
+    <span>🥋 <strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.belt)})</span>
     <span>Lv.${p.level}</span>
     <span>積分 <strong>${p.rankPoints}</strong></span>
     <span>戰績 ${career.wins}勝-${career.losses}敗</span>
@@ -347,7 +347,7 @@ function renderActiveTournamentBracket(container, bracket) {
                 ? '🏆 恭喜奪得本屆公開賽金牌冠軍！'
                 : bracket.status === 'ELIMINATED'
                   ? '遺憾止步於此輪，調整狀態再來挑戰！'
-                  : `下一戰對手：${nextOpp?.name || ''} (${nextOpp?.belt || ''})`
+                  : `下一戰對手：${escapeHtml(nextOpp?.name || '')} (${escapeHtml(nextOpp?.belt || '')})`
             }
           </p>
         </div>
@@ -375,11 +375,11 @@ function renderActiveTournamentBracket(container, bracket) {
                   return `
                     <div class="bracket-match ${isPlayerMatch && !m.winner ? 'player-match' : ''}">
                       <div class="bm-slot ${bWon ? 'winner' : ''} ${m.blue?.isPlayer ? 'player' : ''}">
-                        <span>青方 ${m.blue ? m.blue.name : '待定'}</span>
+                        <span>青方 ${m.blue ? escapeHtml(m.blue.name) : '待定'}</span>
                         <span>${bWon ? '勝' : ''}</span>
                       </div>
                       <div class="bm-slot ${rWon ? 'winner' : ''} ${m.red?.isPlayer ? 'player' : ''}">
-                        <span>紅方 ${m.red ? m.red.name : '待定'}</span>
+                        <span>紅方 ${m.red ? escapeHtml(m.red.name) : '待定'}</span>
                         <span>${rWon ? '勝' : ''}</span>
                       </div>
                       ${m.scoreSummary ? `<div class="hint" style="text-align:right;margin-top:4px;">比數 ${m.scoreSummary}</div>` : ''}
@@ -441,7 +441,7 @@ function renderProfileView() {
         </div>
 
         <p class="hint" style="margin-bottom:12px;">
-          段位：<b>${p.belt}</b> ｜ 等級 Lv.${p.level} (${p.xp}/${p.xpToNext} XP) ｜ 積分：<b>${p.rankPoints}</b>
+          段位：<b>${escapeHtml(p.belt)}</b> ｜ 等級 Lv.${p.level} (${p.xp}/${p.xpToNext} XP) ｜ 積分：<b>${p.rankPoints}</b>
         </p>
 
         <div class="hero-3d-showcase-card">
@@ -1501,10 +1501,10 @@ function showRoundOrMatchModal() {
 
   arenaModal.innerHTML = `
     <div class="arena-modal-card">
-      <h3>${matchEngine.refereeCall}</h3>
-      <p>${matchEngine.refereeSubCall}</p>
+      <h3>${escapeHtml(matchEngine.refereeCall || '')}</h3>
+      <p>${escapeHtml(matchEngine.refereeSubCall || '')}</p>
       <div class="round-breakdown">
-        <div><b>第 ${lastRound.roundNumber} 回合比分：</b> ${fighters.blue.name} <b>${lastRound.scores.blue}</b> : <b>${lastRound.scores.red}</b> ${fighters.red.name}</div>
+        <div><b>第 ${Number(lastRound.roundNumber) || 1} 回合比分：</b> ${escapeHtml(fighters.blue.name)} <b>${Number(lastRound.scores.blue) || 0}</b> : <b>${Number(lastRound.scores.red) || 0}</b> ${escapeHtml(fighters.red.name)}</div>
         <div style="margin-top:6px;font-size:12px;color:#475569;">
           藍方有效擊打：正拳×${bStat.punch} | 軀幹×${bStat.trunk_kick} | 上端×${bStat.head_kick} | 轉身軀幹×${bStat.turning_trunk_kick} | 轉身上端×${bStat.turning_head_kick} (減分 ${lastRound.gamJeoms.blue})<br/>
           紅方有效擊打：正拳×${rStat.punch} | 軀幹×${rStat.trunk_kick} | 上端×${rStat.head_kick} | 轉身軀幹×${rStat.turning_trunk_kick} | 轉身上端×${rStat.turning_head_kick} (減分 ${lastRound.gamJeoms.red})

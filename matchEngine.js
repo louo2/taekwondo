@@ -593,41 +593,71 @@ export function exportMatchSnapshot(engine) {
   };
 }
 
+const FIGHTER_SNAPSHOT_KEYS = [
+  'x', 'vx', 'facing', 'leadLeg', 'state', 'stateTimer', 'attackId',
+  'attackElapsed', 'attackHasHit', 'attackHitsDone', 'guardZone',
+  'leanDodgeTimer', 'counterWindowTimer', 'stamina', 'poise', 'bouncePhase',
+];
+
+const ROUND_STATE_SNAPSHOT_KEYS = [
+  'roundNumber', 'timeRemaining', 'scores', 'gamJeoms', 'finished', 'winner', 'winReason', 'stats',
+];
+
+const ALLOWED_SOUND_CUES = new Set([
+  'playWhoosh', 'playStep', 'playStartGong', 'playRefereeWhistle',
+  'playPssBeep', 'playImpact', 'playRoundBell', 'playMatchVictory',
+]);
+
 export function applyMatchSnapshot(engine, snap) {
-  if (!snap || !engine) return;
-  engine.phase = snap.phase;
-  engine.phaseTimer = snap.phaseTimer;
-  engine.refereeCall = snap.refereeCall;
-  engine.refereeSubCall = snap.refereeSubCall;
-  engine.screenShake = snap.screenShake ?? 0;
-  engine.hitstopTimer = snap.hitstopTimer ?? 0;
-  if (snap.lastHitFlash) engine.lastHitFlash = snap.lastHitFlash;
-  if (snap.combo) engine.combo = snap.combo;
+  if (!snap || typeof snap !== 'object' || !engine) return;
+  if (typeof snap.phase === 'string') engine.phase = snap.phase;
+  if (Number.isFinite(snap.phaseTimer)) engine.phaseTimer = snap.phaseTimer;
+  if (typeof snap.refereeCall === 'string') engine.refereeCall = snap.refereeCall.slice(0, 120);
+  if (typeof snap.refereeSubCall === 'string') engine.refereeSubCall = snap.refereeSubCall.slice(0, 160);
+  engine.screenShake = Number.isFinite(snap.screenShake) ? snap.screenShake : 0;
+  engine.hitstopTimer = Number.isFinite(snap.hitstopTimer) ? snap.hitstopTimer : 0;
+  if (snap.lastHitFlash && typeof snap.lastHitFlash === 'object') {
+    engine.lastHitFlash = {
+      blue: Number(snap.lastHitFlash.blue) || 0,
+      red: Number(snap.lastHitFlash.red) || 0,
+    };
+  }
+  if (snap.combo && typeof snap.combo === 'object') engine.combo = snap.combo;
   if (Array.isArray(snap.effects)) engine.effects = snap.effects;
 
   for (const side of ['blue', 'red']) {
-    if (snap.fighters?.[side] && engine.fighters[side]) {
-      Object.assign(engine.fighters[side], snap.fighters[side]);
+    const incoming = snap.fighters?.[side];
+    const target = engine.fighters[side];
+    if (incoming && typeof incoming === 'object' && target) {
+      for (const k of FIGHTER_SNAPSHOT_KEYS) {
+        if (Object.prototype.hasOwnProperty.call(incoming, k)) {
+          target[k] = incoming[k];
+        }
+      }
     }
   }
 
-  if (snap.rules) {
-    engine.rules.currentRound = snap.rules.currentRound;
-    engine.rules.roundWins = snap.rules.roundWins;
-    engine.rules.replayCards = snap.rules.replayCards;
-    engine.rules.matchWinner = snap.rules.matchWinner;
-    engine.rules.matchEndReason = snap.rules.matchEndReason;
+  if (snap.rules && typeof snap.rules === 'object') {
+    if (Number.isFinite(snap.rules.currentRound)) engine.rules.currentRound = snap.rules.currentRound;
+    if (snap.rules.roundWins && typeof snap.rules.roundWins === 'object') engine.rules.roundWins = snap.rules.roundWins;
+    if (snap.rules.replayCards && typeof snap.rules.replayCards === 'object') engine.rules.replayCards = snap.rules.replayCards;
+    engine.rules.matchWinner = snap.rules.matchWinner ?? null;
+    engine.rules.matchEndReason = snap.rules.matchEndReason ?? null;
     if (Array.isArray(snap.rules.roundHistory)) {
       engine.rules.roundHistory = snap.rules.roundHistory;
     }
-    if (snap.rules.roundState) {
-      Object.assign(engine.rules.roundState, snap.rules.roundState);
+    if (snap.rules.roundState && typeof snap.rules.roundState === 'object') {
+      for (const k of ROUND_STATE_SNAPSHOT_KEYS) {
+        if (Object.prototype.hasOwnProperty.call(snap.rules.roundState, k)) {
+          engine.rules.roundState[k] = snap.rules.roundState[k];
+        }
+      }
     }
   }
 
   if (Array.isArray(snap.cues)) {
     for (const cue of snap.cues) {
-      if (Array.isArray(cue) && cue[0]) {
+      if (Array.isArray(cue) && typeof cue[0] === 'string' && ALLOWED_SOUND_CUES.has(cue[0])) {
         engine.sound?.[cue[0]]?.(...cue.slice(1));
       }
     }
