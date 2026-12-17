@@ -197,8 +197,8 @@ export function drawHero3DInArena(ctx, canvasWidth, canvasHeight, fighter, toScr
   fighters3d.red.rig.root.visible = side === 'red';
   referee3d.rig.root.visible = false;
 
-  // Sync belt rank, gear mode, and hit flash
-  setBeltRankStyle(entry.palette, fighter.belt || '黑帶一段');
+  // Sync belt rank/custom belt color, gear mode, and hit flash
+  setBeltRankStyle(entry.palette, fighter.belt || '黑帶一段', fighter.appearance?.beltColor || '');
   setHitFlash(entry.palette, hitFlash);
   applyEquipmentLayerVisibility(entry.equipment, fighter.appearance?.gearMode || 'full');
 
@@ -285,7 +285,7 @@ export function drawReferee3DInArena(ctx, canvasWidth, canvasHeight, toScreenX, 
 /**
  * Renders an interactive 3D preview of the protagonist into a target 2D/preview canvas (Profile page).
  */
-export function renderHero3DShowcase(targetCanvas, { gearMode = 'full', poseId = 'fighting', belt = '藍帶 (4級)', time = 0, yaw = -0.35 } = {}) {
+export function renderHero3DShowcase(targetCanvas, { gearMode = 'full', poseId = 'fighting', belt = '藍帶 (4級)', beltColor = '', time = 0, yaw = -0.35 } = {}) {
   if (!targetCanvas) return false;
   const w = targetCanvas.width || 320;
   const h = targetCanvas.height || 300;
@@ -311,7 +311,7 @@ export function renderHero3DShowcase(targetCanvas, { gearMode = 'full', poseId =
   showcaseCam.lookAt(0, 0.94, 0);
   showcaseCam.updateProjectionMatrix();
 
-  setBeltRankStyle(entry.palette, belt);
+  setBeltRankStyle(entry.palette, belt, beltColor);
   setHitFlash(entry.palette, 0);
   applyEquipmentLayerVisibility(entry.equipment, gearMode);
   applyShowcasePose(entry.rig, entry.equipment, poseId, time);

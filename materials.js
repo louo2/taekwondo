@@ -160,22 +160,57 @@ export function setTeamColor(palette, team) {
   palette.sensorGlow.emissive.setHex(isRed ? 0xff4d5e : 0x3aa8ff);
 }
 
+export const BELT_COLOR_PRESETS = [
+  { id: 'auto', label: '依段位', hex: '', stripe: '' },
+  { id: 'white', label: '白帶', hex: '#f1f5f9', stripe: '#cbd5e1' },
+  { id: 'yellow', label: '黃帶', hex: '#eab308', stripe: '#a16207' },
+  { id: 'green', label: '綠帶', hex: '#16a34a', stripe: '#166534' },
+  { id: 'blue', label: '藍帶', hex: '#1d4ed8', stripe: '#1e3a8a' },
+  { id: 'red', label: '紅帶', hex: '#b91c1c', stripe: '#7f1d1d' },
+  { id: 'black', label: '黑帶', hex: '#111318', stripe: '#e3b948' },
+];
+
+export function isValidHexColor(value) {
+  return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.trim());
+}
+
 /**
- * Updates belt fabric color and Dan stripes based on career belt rank.
+ * Resolves belt fabric and Dan-stripe hex colors from custom belt override or rank label.
  */
-export function setBeltRankStyle(palette, beltLabel = '黑帶一段') {
-  const isBlueBelt = beltLabel.includes('藍');
-  const isRedBelt = beltLabel.includes('紅');
-  if (isBlueBelt) {
-    palette.blackBelt.color.setHex(0x1d4ed8);
-    palette.beltGoldStripe.color.setHex(0x1e3a8a);
-  } else if (isRedBelt) {
-    palette.blackBelt.color.setHex(0xb91c1c);
-    palette.beltGoldStripe.color.setHex(0x7f1d1d);
-  } else {
-    palette.blackBelt.color.setHex(0x111318);
-    palette.beltGoldStripe.color.setHex(0xe3b948);
+export function resolveBeltColors(beltLabel = '黑帶一段', customBeltColor = '') {
+  if (isValidHexColor(customBeltColor)) {
+    const cleanHex = customBeltColor.trim().toLowerCase();
+    const matched = BELT_COLOR_PRESETS.find((p) => p.hex && p.hex.toLowerCase() === cleanHex);
+    if (matched) {
+      return { beltHex: matched.hex, stripeHex: matched.stripe };
+    }
+    const r = parseInt(cleanHex.slice(1, 3), 16);
+    const g = parseInt(cleanHex.slice(3, 5), 16);
+    const b = parseInt(cleanHex.slice(5, 7), 16);
+    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    if (lum < 0.1) {
+      return { beltHex: cleanHex, stripeHex: '#e3b948' };
+    }
+    const darken = (ch) => Math.max(0, Math.round(ch * 0.72)).toString(16).padStart(2, '0');
+    return {
+      beltHex: cleanHex,
+      stripeHex: `#${darken(r)}${darken(g)}${darken(b)}`,
+    };
   }
+
+  const label = String(beltLabel || '');
+  if (label.includes('藍')) return { beltHex: '#1d4ed8', stripeHex: '#1e3a8a' };
+  if (label.includes('紅')) return { beltHex: '#b91c1c', stripeHex: '#7f1d1d' };
+  return { beltHex: '#111318', stripeHex: '#e3b948' };
+}
+
+/**
+ * Updates belt fabric color and Dan stripes based on career belt rank or custom belt color.
+ */
+export function setBeltRankStyle(palette, beltLabel = '黑帶一段', customBeltColor = '') {
+  const { beltHex, stripeHex } = resolveBeltColors(beltLabel, customBeltColor);
+  palette.blackBelt.color.set(beltHex);
+  palette.beltGoldStripe.color.set(stripeHex);
 }
 
 /**

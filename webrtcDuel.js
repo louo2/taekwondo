@@ -107,6 +107,7 @@ function sanitizeRemoteProfile(raw) {
     },
     appearance: {
       gearMode: validModes.includes(srcApp.gearMode) ? srcApp.gearMode : 'full',
+      beltColor: typeof srcApp.beltColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(srcApp.beltColor) ? srcApp.beltColor : '',
       heightScale: Number.isFinite(Number(srcApp.heightScale))
         ? Math.max(0.85, Math.min(1.15, Number(srcApp.heightScale)))
         : 1.0,

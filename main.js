@@ -5,6 +5,7 @@ import { createMatchEngine, stepMatchEngine, exportMatchSnapshot, applyMatchSnap
 import { renderMatchCanvas } from './renderer.js';
 import { renderHero3DShowcase } from './hero3dRenderer.js';
 import { HERO_GEAR_MODES } from './arenaPoses.js';
+import { BELT_COLOR_PRESETS, isValidHexColor, resolveBeltColors } from './materials.js';
 import {
   createWebRTCDuelSession,
   isWebRTCSupported,
@@ -462,6 +463,23 @@ function renderProfileView() {
                 `
               ).join('')}
             </div>
+            <div class="hero-3d-label">道帶顏色</div>
+            <div class="hero-3d-btn-group">
+              ${BELT_COLOR_PRESETS.map((b) => {
+                const cur = (p.appearance?.beltColor || '').toLowerCase();
+                const isActive = b.hex ? cur === b.hex.toLowerCase() : !cur;
+                const swatch = b.hex || resolveBeltColors(p.belt, '').beltHex;
+                return `
+                  <button class="hero-3d-pill belt-preset-pill ${isActive ? 'active' : ''}" data-belt-color="${b.hex}">
+                    <span class="belt-swatch-dot" style="background:${swatch};"></span>${b.label}
+                  </button>
+                `;
+              }).join('')}
+              <label class="hero-3d-pill belt-custom-picker ${isValidHexColor(p.appearance?.beltColor) && !BELT_COLOR_PRESETS.some((b) => b.hex && b.hex.toLowerCase() === (p.appearance?.beltColor || '').toLowerCase()) ? 'active' : ''}" title="自訂任意道帶顏色">
+                <input type="color" id="input-custom-belt-color" value="${escapeHtml(resolveBeltColors(p.belt, p.appearance?.beltColor || '').beltHex)}" />
+                <span>🎨 自訂</span>
+              </label>
+            </div>
             <div class="hero-3d-label">動作預覽</div>
             <div class="hero-3d-btn-group">
               ${[
@@ -603,6 +621,36 @@ function renderProfileView() {
     });
   });
 
+  const applyCustomBeltColor = (hex) => {
+    if (!career.player.appearance) career.player.appearance = {};
+    career.player.appearance.beltColor = hex;
+    saveCareer(career);
+    const cur = (hex || '').toLowerCase();
+    const matchedPreset = BELT_COLOR_PRESETS.some((b) => b.hex && b.hex.toLowerCase() === cur);
+    container.querySelectorAll('[data-belt-color]').forEach((b) => {
+      const targetHex = (b.dataset.beltColor || '').toLowerCase();
+      b.classList.toggle('active', targetHex ? cur === targetHex : !cur);
+    });
+    const customLabel = container.querySelector('.belt-custom-picker');
+    if (customLabel) {
+      customLabel.classList.toggle('active', Boolean(cur) && !matchedPreset);
+    }
+    const colorInput = document.getElementById('input-custom-belt-color');
+    if (colorInput) {
+      colorInput.value = resolveBeltColors(career.player.belt, hex).beltHex;
+    }
+  };
+
+  container.querySelectorAll('[data-belt-color]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyCustomBeltColor(btn.dataset.beltColor || '');
+    });
+  });
+
+  document.getElementById('input-custom-belt-color')?.addEventListener('input', (e) => {
+    applyCustomBeltColor(e.target.value);
+  });
+
   container.querySelectorAll('[data-showcase-pose]').forEach((btn) => {
     btn.addEventListener('click', () => {
       heroShowcaseState.poseId = btn.dataset.showcasePose;
@@ -659,6 +707,7 @@ function startProfileHeroPreview() {
       gearMode: career.player.appearance?.gearMode || 'full',
       poseId: heroShowcaseState.poseId,
       belt: career.player.belt,
+      beltColor: career.player.appearance?.beltColor || '',
       time: now * 0.001,
       yaw: heroShowcaseState.yaw,
     });
@@ -925,7 +974,9 @@ function renderPvpView() {
   function createSessionForSide(side) {
     const useFair = document.getElementById('pvp-fair-stats')?.checked ?? true;
     const roundSec = Number(document.getElementById('pvp-round-sec')?.value) || 75;
-    const localProfile = buildPvpFighterProfile(career.player, career.player.name, side, useFair);
+    const rawName = (career.player.name || '').trim();
+    const effectiveName = side === 'red' && (!rawName || rawName === '林軒') ? '王必勝' : rawName;
+    const localProfile = buildPvpFighterProfile(career.player, effectiveName, side, useFair);
     return createWebRTCDuelSession({
       localProfile,
       rulesConfig: { roundDurationSec: roundSec },
@@ -1076,7 +1127,9 @@ function handleNetDuelConnected(role, localProfile, remoteProfile, rulesConfig) 
   netRole = role;
   netLatencyMs = null;
   const blueProfile = role === 'host' ? localProfile : buildPvpFighterProfile(remoteProfile, remoteProfile?.name, 'blue', false);
-  const redProfile = role === 'host' ? buildPvpFighterProfile(remoteProfile, remoteProfile?.name, 'red', false) : localProfile;
+  const rawGuestName = (remoteProfile?.name || '').trim();
+  const resolvedGuestName = !rawGuestName || rawGuestName === '林軒' ? '王必勝' : rawGuestName;
+  const redProfile = role === 'host' ? buildPvpFighterProfile(remoteProfile, resolvedGuestName, 'red', false) : localProfile;
   startOnlinePvpMatch(role, blueProfile, redProfile, rulesConfig);
 }
 

@@ -8,6 +8,7 @@
 import { TECHNIQUES, getEffectiveAttackTimings } from './fighterState.js';
 import { MAT_BOUNDARY, WARNING_ZONE } from './matchEngine.js';
 import { drawHero3DInArena, drawReferee3DInArena } from './hero3dRenderer.js';
+import { resolveBeltColors } from './materials.js';
 
 export function renderMatchCanvas(canvas, engine) {
   const ctx = canvas.getContext('2d');
@@ -1279,8 +1280,9 @@ function drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFla
   }
 
   // Sculpted Waist Belt Wrap on torso
-  const beltDark = f.belt.includes('藍') ? '#1e3a8a' : '#111827';
-  const beltMid = f.belt.includes('藍') ? '#2563eb' : '#27272a';
+  const resolvedBelt = resolveBeltColors(f.belt, f.appearance?.beltColor || '');
+  const beltDark = resolvedBelt.stripeHex;
+  const beltMid = resolvedBelt.beltHex;
   const beltGrad = ctx.createLinearGradient(-15 * s, -7 * s, 15 * s, 0);
   beltGrad.addColorStop(0, beltDark);
   beltGrad.addColorStop(0.5, beltMid);

@@ -2240,6 +2240,31 @@ body.touch-gamepad #btn-toggle-help {
   color: #ffffff;
 }
 
+.belt-preset-pill,
+.belt-custom-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.belt-swatch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.35);
+  flex-shrink: 0;
+}
+
+.belt-custom-picker input[type="color"] {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
 @media (max-width: 640px) {
   .hero-3d-showcase-card {
     grid-template-columns: 1fr;

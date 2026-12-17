@@ -42,6 +42,7 @@ export function createDefaultCareer() {
         dobokTrim: '#1e293b',
         heightScale: 1.0,
         gearMode: 'full',
+        beltColor: '',
       },
     },
     wins: 0,
@@ -54,11 +55,18 @@ export function createDefaultCareer() {
 
 export function loadCareer() {
   try {
-    if (typeof localStorage === 'undefined') return createDefaultCareer();
+    const defaults = createDefaultCareer();
+    if (typeof localStorage === 'undefined') return defaults;
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultCareer();
+    if (!raw) return defaults;
     const parsed = JSON.parse(raw);
-    return { ...createDefaultCareer(), ...parsed };
+    const mergedPlayer = {
+      ...defaults.player,
+      ...(parsed.player || {}),
+      stats: { ...defaults.player.stats, ...(parsed.player?.stats || {}) },
+      appearance: { ...defaults.player.appearance, ...(parsed.player?.appearance || {}) },
+    };
+    return { ...defaults, ...parsed, player: mergedPlayer };
   } catch {
     return createDefaultCareer();
   }
