@@ -771,6 +771,21 @@ export function applyArenaFighterPose(rig, beltTails, fighter, getEffectiveTimin
 
   const finalPose = fighter.leadLeg === 'right' ? mirrorPose(pose) : pose;
   applyBoneRotations(rig, finalPose);
+
+  // Keep standing/moving/guard head subtly angled toward the camera so the white face remains clearly visible across the arena
+  const turnHeadToCamera =
+    fighter.state === 'idle' ||
+    fighter.state === 'ready' ||
+    fighter.state === 'move' ||
+    fighter.state === 'guard' ||
+    fighter.state === 'lean_back' ||
+    fighter.state === 'feint';
+  if (turnHeadToCamera) {
+    const camSideSign = fighter.facing >= 0 ? -1 : 1;
+    rig.bones.neck.rotation.y += camSideSign * 0.08;
+    rig.bones.head.rotation.y += camSideSign * 0.16;
+  }
+
   snapPlantedFootToMat(rig, isAirborne, isKnockdown);
 
   if (beltTails) {

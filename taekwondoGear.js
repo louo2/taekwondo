@@ -325,9 +325,18 @@ export function attachTaekwondoEquipment(rig, palette) {
   bones.head.add(headgearGroup);
   layers.headgear.push(headgearGroup);
 
-  // Outer foam dome (centered at -Z back of head, opening cleanly toward +Z front face)
+  // Outer foam dome: closed forehead crown cap + wide-open face shell so white face stays clear across angles
+  const helmetCrown = makeMesh(
+    new THREE.SphereGeometry(0.118, 28, 12, 0, Math.PI * 2, 0.0, Math.PI * 0.34),
+    palette.teamPrimary,
+    'HelmetFoamCrown'
+  );
+  helmetCrown.scale.set(0.95, 1.12, 1.06);
+  helmetCrown.position.set(0, 0.112, -0.008);
+  headgearGroup.add(helmetCrown);
+
   const helmetDome = makeMesh(
-    new THREE.SphereGeometry(0.118, 28, 22, Math.PI * 0.78, Math.PI * 1.44, 0.04, Math.PI * 0.78),
+    new THREE.SphereGeometry(0.118, 28, 16, Math.PI * 0.84, Math.PI * 1.32, Math.PI * 0.32, Math.PI * 0.48),
     palette.teamPrimary,
     'HelmetFoamDome'
   );
@@ -335,46 +344,44 @@ export function attachTaekwondoEquipment(rig, palette) {
   helmetDome.position.set(0, 0.112, -0.008);
   headgearGroup.add(helmetDome);
 
-  // Smooth contoured brow bumper hugging the forehead rim (flush with foam dome)
-  const browGuard = makeMesh(
-    new THREE.TorusGeometry(0.086, 0.016, 12, 24, Math.PI * 0.88),
-    palette.teamPrimary,
-    'HelmetBrowGuard'
-  );
-  browGuard.rotation.x = Math.PI / 2 + 0.24;
-  browGuard.rotation.z = -Math.PI * 0.06;
-  browGuard.position.set(0, 0.166, -0.002);
+  // Symmetric contoured brow rim seated right along the crown-to-face seam
+  const browGeo = new THREE.TorusGeometry(0.098, 0.011, 12, 24, Math.PI * 0.84);
+  browGeo.rotateZ(Math.PI * 0.08); // center arc symmetrically on +Z
+  browGeo.rotateX(Math.PI / 2);
+  const browGuard = makeMesh(browGeo, palette.teamPrimary, 'HelmetBrowGuard');
+  browGuard.scale.set(1.0, 1.0, 1.1);
+  browGuard.position.set(0, 0.176, -0.008);
   headgearGroup.add(browGuard);
 
   // Crown ventilation crest
   const crownCrest = makeMesh(
-    new THREE.BoxGeometry(0.034, 0.018, 0.135),
+    new THREE.BoxGeometry(0.032, 0.016, 0.13),
     palette.teamAccent,
     'HelmetCrownVent'
   );
-  crownCrest.position.set(0, 0.226, -0.014);
+  crownCrest.position.set(0, 0.228, -0.014);
   headgearGroup.add(crownCrest);
 
-  // Back-of-neck protective skirt (tucked smoothly flush under back dome)
+  // Back-of-neck protective skirt (tucked smoothly flush with dome contour)
   const neckGuard = makeMesh(
-    createCurvedArmorPlate(0.09, 0.094, 0.056, Math.PI * 0.72, Math.PI * 0.56, 0.016, 18),
+    createCurvedArmorPlate(0.094, 0.096, 0.048, Math.PI * 0.72, Math.PI * 0.56, 0.012, 18),
     palette.teamPrimary,
     'HelmetBackNeckGuard'
   );
-  neckGuard.position.set(0, 0.038, -0.022);
+  neckGuard.position.set(0, 0.044, -0.018);
   headgearGroup.add(neckGuard);
 
   // Smooth rounded cheek bolsters + circular ear protectors with acoustic holes
   [-1, 1].forEach((s) => {
     const cheek = makeMesh(
-      new THREE.CapsuleGeometry(0.017, 0.048, 8, 14),
+      new THREE.CapsuleGeometry(0.016, 0.046, 8, 14),
       palette.teamPrimary,
       `HelmetCheek_${s > 0 ? 'L' : 'R'}`
     );
-    cheek.scale.set(0.85, 1.0, 1.15);
-    cheek.position.set(s * 0.082, 0.066, 0.038);
-    cheek.rotation.x = 0.65;
-    cheek.rotation.z = s * 0.2;
+    cheek.scale.set(0.85, 1.0, 1.02);
+    cheek.position.set(s * 0.088, 0.068, 0.022);
+    cheek.rotation.x = 0.58;
+    cheek.rotation.z = s * 0.16;
     headgearGroup.add(cheek);
 
     const earCup = makeMesh(
@@ -405,24 +412,27 @@ export function attachTaekwondoEquipment(rig, palette) {
     headgearGroup.add(earHole);
   });
 
-  // Chin strap under jaw
+  // Chin strap hugging snugly beneath the jaw (no protruding ends)
+  const chinCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.082, 0.064, 0.014),
+    new THREE.Vector3(-0.056, 0.006, 0.036),
+    new THREE.Vector3(0, -0.012, 0.052),
+    new THREE.Vector3(0.056, 0.006, 0.036),
+    new THREE.Vector3(0.082, 0.064, 0.014),
+  ]);
   const chinStrap = makeMesh(
-    new THREE.TorusGeometry(0.088, 0.01, 8, 22, Math.PI * 1.1),
+    new THREE.TubeGeometry(chinCurve, 18, 0.0065, 8, false),
     palette.gearStrapDark,
     'HelmetChinStrap'
   );
-  chinStrap.rotation.y = Math.PI / 2;
-  chinStrap.rotation.x = 0.28;
-  chinStrap.rotation.z = Math.PI * 0.95;
-  chinStrap.position.set(0, 0.016, 0.01);
   headgearGroup.add(chinStrap);
 
   const chinPad = makeMesh(
-    new THREE.BoxGeometry(0.048, 0.02, 0.026),
+    new THREE.BoxGeometry(0.044, 0.018, 0.022),
     palette.gearWhitePad,
     'HelmetChinPad'
   );
-  chinPad.position.set(0, -0.038, 0.058);
+  chinPad.position.set(0, -0.012, 0.054);
   headgearGroup.add(chinPad);
 
   // --- B. CHEST PROTECTOR / HOGU (護胸 / 電子護具) ---

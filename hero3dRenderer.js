@@ -69,21 +69,25 @@ function initSharedWebGL(width, height) {
       // Fallback safely without PMREM if environment generation is unsupported
     }
 
-    // 3-point sunlit dojang + mat bounce lighting
-    const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0x2563eb, 0.9);
+    // Symmetric 3-point sunlit dojang lighting so both Blue & Red fighters get balanced face shading
+    const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0x2563eb, 0.92);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff9f0, 2.15);
-    keyLight.position.set(2.8, 4.6, 4.2);
+    const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.8);
+    keyLight.position.set(0, 4.6, 4.5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.25);
-    rimLight.position.set(-3.0, 2.8, -2.8);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+    rimLight.position.set(0, 2.8, -3.2);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffebd6, 0.68);
-    fillLight.position.set(-2.4, 1.5, 3.2);
-    scene.add(fillLight);
+    const fillLeft = new THREE.DirectionalLight(0xffebd6, 0.52);
+    fillLeft.position.set(-3.2, 1.8, 2.4);
+    scene.add(fillLeft);
+
+    const fillRight = new THREE.DirectionalLight(0xffebd6, 0.52);
+    fillRight.position.set(3.2, 1.8, 2.4);
+    scene.add(fillRight);
 
     const fighters3d = {
       blue: buildFighter3DEntry(scene, 'blue'),
