@@ -3,6 +3,8 @@ import { OPEN_TOURNAMENTS } from './tournaments.js';
 import { createSoundEngine } from './soundEngine.js';
 import { createMatchEngine, stepMatchEngine, exportMatchSnapshot, applyMatchSnapshot } from './matchEngine.js';
 import { renderMatchCanvas } from './renderer.js';
+import { renderHero3DShowcase } from './hero3dRenderer.js';
+import { HERO_GEAR_MODES } from './arenaPoses.js';
 import {
   createWebRTCDuelSession,
   isWebRTCSupported,
@@ -30,6 +32,14 @@ let matchContext = null; // { mode: 'dojo'|'tournament'|'training'|'local_pvp'|'
 let rafId = null;
 let lastFrameTime = 0;
 let modalShownForPhase = null;
+let profilePreviewRaf = null;
+const heroShowcaseState = {
+  poseId: 'fighting',
+  yaw: -0.35,
+  autoSpin: true,
+  dragging: false,
+  lastX: 0,
+};
 
 // Online WebRTC P2P Duel State
 let netSession = null;
@@ -149,6 +159,11 @@ function switchView(viewName) {
   document.body.classList.toggle('in-arena', viewName === 'arena');
   if (viewName === 'arena') {
     window.scrollTo(0, 0);
+  }
+
+  if (viewName !== 'profile' && profilePreviewRaf) {
+    cancelAnimationFrame(profilePreviewRaf);
+    profilePreviewRaf = null;
   }
 
   if (viewName === 'map') renderWorldMap();
@@ -429,6 +444,44 @@ function renderProfileView() {
           段位：<b>${p.belt}</b> ｜ 等級 Lv.${p.level} (${p.xp}/${p.xpToNext} XP) ｜ 積分：<b>${p.rankPoints}</b>
         </p>
 
+        <div class="hero-3d-showcase-card">
+          <div class="hero-3d-canvas-wrap">
+            <canvas id="hero-3d-preview" width="280" height="250"></canvas>
+            <span class="hero-3d-drag-hint">拖曳旋轉 360°</span>
+          </div>
+          <div class="hero-3d-controls">
+            <div class="hero-3d-title">3D 戰鬥人形主角外觀</div>
+            <div class="hero-3d-sub">套用自 3D 戰鬥人形：白金裝甲機體＋跆拳道服與電子護具</div>
+            <div class="hero-3d-label">上場裝備外觀</div>
+            <div class="hero-3d-btn-group">
+              ${HERO_GEAR_MODES.map(
+                (m) => `
+                  <button class="hero-3d-pill ${(p.appearance?.gearMode || 'full') === m.id ? 'active' : ''}" data-gear-mode="${m.id}">
+                    ${m.label}
+                  </button>
+                `
+              ).join('')}
+            </div>
+            <div class="hero-3d-label">動作預覽</div>
+            <div class="hero-3d-btn-group">
+              ${[
+                ['fighting', '備戰'],
+                ['roundhouse', '旋踢'],
+                ['cut_kick', '截擊'],
+                ['axe_kick', '下劈'],
+              ]
+                .map(
+                  ([pid, plabel]) => `
+                    <button class="hero-3d-pill ${heroShowcaseState.poseId === pid ? 'active' : ''}" data-showcase-pose="${pid}">
+                      ${plabel}
+                    </button>
+                  `
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+
         <div>
           ${statLabels
             .map(
@@ -540,6 +593,78 @@ function renderProfileView() {
       renderWorldMap();
     }
   });
+
+  container.querySelectorAll('[data-gear-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!career.player.appearance) career.player.appearance = {};
+      career.player.appearance.gearMode = btn.dataset.gearMode;
+      saveCareer(career);
+      container.querySelectorAll('[data-gear-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  container.querySelectorAll('[data-showcase-pose]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      heroShowcaseState.poseId = btn.dataset.showcasePose;
+      container.querySelectorAll('[data-showcase-pose]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  startProfileHeroPreview();
+}
+
+function startProfileHeroPreview() {
+  if (profilePreviewRaf) {
+    cancelAnimationFrame(profilePreviewRaf);
+    profilePreviewRaf = null;
+  }
+  const previewCanvas = document.getElementById('hero-3d-preview');
+  if (!previewCanvas) return;
+
+  previewCanvas.onpointerdown = (e) => {
+    heroShowcaseState.dragging = true;
+    heroShowcaseState.autoSpin = false;
+    heroShowcaseState.lastX = e.clientX;
+    previewCanvas.setPointerCapture?.(e.pointerId);
+  };
+  previewCanvas.onpointermove = (e) => {
+    if (!heroShowcaseState.dragging) return;
+    const dx = e.clientX - heroShowcaseState.lastX;
+    heroShowcaseState.lastX = e.clientX;
+    heroShowcaseState.yaw += dx * 0.014;
+  };
+  const stopDrag = () => {
+    heroShowcaseState.dragging = false;
+  };
+  previewCanvas.onpointerup = stopDrag;
+  previewCanvas.onpointercancel = stopDrag;
+
+  let prevTs = performance.now();
+  const loop = (now) => {
+    if (activeView !== 'profile' || matchEngine) {
+      profilePreviewRaf = null;
+      return;
+    }
+    const el = document.getElementById('hero-3d-preview');
+    if (!el || !el.isConnected) {
+      profilePreviewRaf = null;
+      return;
+    }
+    const dt = Math.min((now - prevTs) / 1000, 0.05);
+    prevTs = now;
+    if (heroShowcaseState.autoSpin) {
+      heroShowcaseState.yaw += dt * 0.42;
+    }
+    renderHero3DShowcase(el, {
+      gearMode: career.player.appearance?.gearMode || 'full',
+      poseId: heroShowcaseState.poseId,
+      belt: career.player.belt,
+      time: now * 0.001,
+      yaw: heroShowcaseState.yaw,
+    });
+    profilePreviewRaf = requestAnimationFrame(loop);
+  };
+  profilePreviewRaf = requestAnimationFrame(loop);
 }
 
 // --- VIEW 3.5: 2P LOCAL & ONLINE WEBRTC PVP LOBBY ---

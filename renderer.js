@@ -7,6 +7,7 @@
 
 import { TECHNIQUES, getEffectiveAttackTimings } from './fighterState.js';
 import { MAT_BOUNDARY, WARNING_ZONE } from './matchEngine.js';
+import { drawHero3DInArena, drawReferee3DInArena } from './hero3dRenderer.js';
 
 export function renderMatchCanvas(canvas, engine) {
   const ctx = canvas.getContext('2d');
@@ -41,13 +42,23 @@ export function renderMatchCanvas(canvas, engine) {
   // 2. 3D Perspective Checkered Taekwondo Mat
   drawPerspectiveMat(ctx, w, h, floorY, toScreenX);
 
-  // 3. Referee behind center mark
-  drawReferee(ctx, toScreenX(0), floorY - 24, engine.phase);
+  // 3. Referee behind center mark (3D Cybernetic WT Referee matching fighters, with 2D fallback)
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
+  ctx.beginPath();
+  ctx.ellipse(toScreenX(0), floorY - 31, 24, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  const renderedRef3D = drawReferee3DInArena(ctx, w, h, toScreenX, midX, engine);
+  if (!renderedRef3D) {
+    drawReferee(ctx, toScreenX(0), floorY - 24, engine.phase);
+  }
 
   // 4. Fighters (render attacker in front)
   const drawOrder = red.state === 'attack' && blue.state !== 'attack' ? [blue, red] : [red, blue];
+  const camCtx = { w, h, midX };
   for (const f of drawOrder) {
-    drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, engine.lastHitFlash[f.side]);
+    drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, engine.lastHitFlash[f.side], camCtx);
   }
 
   // 5. Starburst Hit Sparks & Floating Newton Callouts
@@ -533,7 +544,97 @@ function computeAttackPose(f) {
   return { tech, phase, p, e: easeOutCubic(p) };
 }
 
-function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
+function computeAttackAirborneY(attackPose, state, stateTimer, s) {
+  if (state === 'attack' && attackPose) {
+    const id = attackPose.tech.id;
+    if (id === 'spin_head' || id === 'tornado_body') {
+      const totalFrac =
+        attackPose.phase === 'startup'
+          ? attackPose.p * 0.35
+          : attackPose.phase === 'active'
+            ? 0.35 + attackPose.p * 0.45
+            : 0.8 + attackPose.p * 0.2;
+      return -Math.sin(totalFrac * Math.PI) * (id === 'spin_head' ? 28 : 22) * s;
+    }
+    if (id === 'double_roundhouse') {
+      const totalFrac =
+        attackPose.phase === 'startup'
+          ? attackPose.p * 0.25
+          : attackPose.phase === 'active'
+            ? 0.25 + attackPose.p * 0.55
+            : 0.8 + attackPose.p * 0.2;
+      return -Math.sin(totalFrac * Math.PI) * 18 * s;
+    }
+  } else if (state === 'switch') {
+    return -Math.sin((1 - stateTimer / 0.16) * Math.PI) * 12 * s;
+  }
+  return 0;
+}
+
+function drawHeroAttackSlashTrail(ctx, attackPose, s, sideBright) {
+  if (!attackPose) return;
+  const { tech, phase, p } = attackPose;
+  if (!(phase === 'active' || (phase === 'recovery' && p < 0.45))) return;
+
+  // Aligned to 3D Combat Humanoid proportions (~92*s trunk height, ~140*s head height)
+  const trunkY = -94 * s;
+  const headY = -140 * s;
+  let trail = null;
+  if (tech.id === 'punch') {
+    trail = { type: 'line', x1: 24 * s, y1: -108 * s, x2: 84 * s, y2: -108 * s, color: '#facc15' };
+  } else if (tech.id === 'cut_kick') {
+    trail = { type: 'line', x1: 22 * s, y1: trunkY, x2: 96 * s, y2: trunkY, color: sideBright };
+  } else if (tech.id === 'roundhouse') {
+    trail = { type: 'arc', cx: 10 * s, cy: trunkY, r: 86 * s, a1: 0.42, a2: -0.35, color: sideBright };
+  } else if (tech.id === 'double_roundhouse') {
+    trail =
+      p < 0.5
+        ? { type: 'arc', cx: 10 * s, cy: trunkY + 4 * s, r: 82 * s, a1: 0.45, a2: -0.25, color: sideBright }
+        : { type: 'arc', cx: 12 * s, cy: trunkY - 4 * s, r: 86 * s, a1: 0.35, a2: -0.4, color: '#38bdf8' };
+  } else if (tech.id === 'high_kick') {
+    trail = { type: 'arc', cx: 6 * s, cy: -112 * s, r: 88 * s, a1: 0.1, a2: -0.95, color: '#38bdf8' };
+  } else if (tech.id === 'axe_kick') {
+    trail = { type: 'arc', cx: 8 * s, cy: -118 * s, r: 84 * s, a1: -1.25, a2: 0.1, color: '#38bdf8', cw: true };
+  } else if (tech.id === 'hook_kick') {
+    trail = { type: 'arc', cx: 18 * s, cy: headY, r: 68 * s, a1: -0.25, a2: -1.15, color: '#34d399' };
+  } else if (tech.id === 'back_kick') {
+    trail = { type: 'line', x1: 12 * s, y1: trunkY, x2: 92 * s, y2: trunkY, color: '#facc15' };
+  } else if (tech.id === 'tornado_body') {
+    trail = { type: 'arc', cx: 8 * s, cy: trunkY, r: 90 * s, a1: 0.55, a2: -0.55, color: '#facc15' };
+  } else if (tech.id === 'spin_head') {
+    trail = { type: 'arc', cx: 4 * s, cy: -116 * s, r: 90 * s, a1: 0.35, a2: -1.3, color: '#facc15' };
+  }
+
+  if (!trail) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = trail.color;
+  ctx.lineWidth = 12 * s;
+  ctx.globalAlpha = 0.32;
+  ctx.beginPath();
+  if (trail.type === 'arc') {
+    ctx.arc(trail.cx, trail.cy, trail.r, trail.a1, trail.a2, !trail.cw);
+  } else {
+    ctx.moveTo(trail.x1, trail.y1);
+    ctx.lineTo(trail.x2, trail.y2);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 4 * s;
+  ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  if (trail.type === 'arc') {
+    ctx.arc(trail.cx, trail.cy, trail.r, trail.a1, trail.a2, !trail.cw);
+  } else {
+    ctx.moveTo(trail.x1, trail.y1);
+    ctx.lineTo(trail.x2, trail.y2);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash, camCtx) {
   const sx = toScreenX(f.x);
   const s = (f.appearance?.heightScale || 1.0) * (pxPerMeter / 75);
   const dir = f.facing;
@@ -548,6 +649,46 @@ function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
   ctx.ellipse(sx, floorY + 5, 38 * s, 9 * s, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  const attackPose = f.state === 'attack' && f.attackId ? computeAttackPose(f) : null;
+  const airborneY = computeAttackAirborneY(attackPose, f.state, f.stateTimer, s);
+
+  // Both Blue protagonist and Red opponent render using the 3D Combat Humanoid
+  if (camCtx) {
+    const rendered3D = drawHero3DInArena(
+      ctx,
+      camCtx.w,
+      camCtx.h,
+      f,
+      toScreenX,
+      camCtx.midX,
+      f.state === 'knockdown' ? 0 : airborneY,
+      hitFlash
+    );
+    if (rendered3D) {
+      if (f.state !== 'knockdown') {
+        if (attackPose) {
+          ctx.save();
+          ctx.translate(sx, floorY + airborneY);
+          ctx.scale(dir, 1);
+          drawHeroAttackSlashTrail(ctx, attackPose, s, sideBright);
+          ctx.restore();
+        }
+        drawFighterCalloutTag(ctx, f, sx, floorY - 196 * s, attackPose);
+        ctx.save();
+        ctx.font = 'bold 11.5px "Microsoft JhengHei", "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        const stanceLabel = f.leadLeg === 'left' ? '◀ 左腳前' : '右腳前 ▶';
+        ctx.strokeText(stanceLabel, sx, floorY + 21);
+        ctx.fillStyle = f.leadLeg === 'left' ? '#e0f2fe' : '#fef08a';
+        ctx.fillText(stanceLabel, sx, floorY + 21);
+        ctx.restore();
+      }
+      return;
+    }
+  }
+
   if (f.state === 'knockdown') {
     ctx.save();
     ctx.translate(sx, floorY - 12);
@@ -555,32 +696,6 @@ function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash) {
     drawCelShadedFighter(ctx, f, s, sideColor, sideDark, sideBright, hitFlash, null);
     ctx.restore();
     return;
-  }
-
-  let attackPose = null;
-  let airborneY = 0;
-
-  if (f.state === 'attack' && f.attackId) {
-    attackPose = computeAttackPose(f);
-    if (attackPose.tech.id === 'spin_head' || attackPose.tech.id === 'tornado_body') {
-      const totalFrac =
-        attackPose.phase === 'startup'
-          ? attackPose.p * 0.35
-          : attackPose.phase === 'active'
-            ? 0.35 + attackPose.p * 0.45
-            : 0.8 + attackPose.p * 0.2;
-      airborneY = -Math.sin(totalFrac * Math.PI) * (attackPose.tech.id === 'spin_head' ? 28 : 22) * s;
-    } else if (attackPose.tech.id === 'double_roundhouse') {
-      const totalFrac =
-        attackPose.phase === 'startup'
-          ? attackPose.p * 0.25
-          : attackPose.phase === 'active'
-            ? 0.25 + attackPose.p * 0.55
-            : 0.8 + attackPose.p * 0.2;
-      airborneY = -Math.sin(totalFrac * Math.PI) * 18 * s;
-    }
-  } else if (f.state === 'switch') {
-    airborneY = -Math.sin((1 - f.stateTimer / 0.16) * Math.PI) * 12 * s;
   }
 
   ctx.save();

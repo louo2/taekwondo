@@ -41,6 +41,7 @@ export function createDefaultCareer() {
         hair: '#1c1e24',
         dobokTrim: '#1e293b',
         heightScale: 1.0,
+        gearMode: 'full',
       },
     },
     wins: 0,

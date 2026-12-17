@@ -2135,3 +2135,117 @@ body.touch-gamepad #btn-toggle-help {
     font-size: 11px;
   }
 }
+
+/* 3D HERO SHOWCASE IN PROFILE */
+.hero-3d-showcase-card {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.96), rgba(219, 234, 254, 0.65));
+  border: 1px solid rgba(37, 99, 235, 0.2);
+}
+
+.hero-3d-canvas-wrap {
+  position: relative;
+  width: 220px;
+  height: 205px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #1e293b 0%, #0f172a 72%, #090d16 100%);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.16);
+}
+
+#hero-3d-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#hero-3d-preview:active {
+  cursor: grabbing;
+}
+
+.hero-3d-drag-hint {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  color: rgba(226, 232, 240, 0.85);
+  background: rgba(15, 23, 42, 0.68);
+  padding: 2px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.hero-3d-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hero-3d-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.hero-3d-sub {
+  font-size: 11.5px;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.hero-3d-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1d4ed8;
+  margin-top: 2px;
+}
+
+.hero-3d-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.hero-3d-pill {
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 7px;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hero-3d-pill:hover {
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.hero-3d-pill.active {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .hero-3d-showcase-card {
+    grid-template-columns: 1fr;
+  }
+  .hero-3d-canvas-wrap {
+    width: 100%;
+    height: 210px;
+  }
+}
