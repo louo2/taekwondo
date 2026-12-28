@@ -23,11 +23,40 @@ export function createAIController(aiProfile = {}) {
     moveIntent: 0,
     guardIntent: false,
     lastReactionTime: 0,
+    reactedOppSeq: 0,
+    followupTech: null,
+    calloutCooldown: 0,
+  };
+}
+
+function pickAdaptedCounterPlan(oppTechId, stamina) {
+  if (oppTechId === 'high_kick' || oppTechId === 'axe_kick' || oppTechId === 'hook_kick' || oppTechId === 'spin_head') {
+    return { action: 'lean_back', followup: stamina > 18 ? 'back_kick' : 'roundhouse', label: '識破上端！後仰閃躲' };
+  }
+  if (oppTechId === 'cut_kick') {
+    return {
+      action: 'tech',
+      techId: stamina > 20 ? 'axe_kick' : 'roundhouse',
+      label: '識破截擊！高位反攻',
+    };
+  }
+  if (oppTechId === 'punch') {
+    return {
+      action: 'tech',
+      techId: stamina > 20 ? 'back_kick' : 'cut_kick',
+      label: '看穿正拳！拉距反擊',
+    };
+  }
+  return {
+    action: 'tech',
+    techId: stamina > 20 ? 'back_kick' : 'cut_kick',
+    label: '識破連續踢！後踢反擊',
   };
 }
 
 export function updateAI(ai, self, opponent, matchRules, dt) {
   ai.decisionCooldown -= dt;
+  ai.calloutCooldown = Math.max(0, (ai.calloutCooldown || 0) - dt);
   const p = ai.profile;
   const dist = Math.abs(opponent.x - self.x);
   const toOpp = Math.sign(opponent.x - self.x) || 1;
@@ -65,6 +94,24 @@ export function updateAI(ai, self, opponent, matchRules, dt) {
     }
   }
 
+  // Immediate follow-up kick after AI dodges a spammed head kick
+  if (ai.followupTech && self.state === 'idle' && self.counterWindowTimer > 0 && dist <= 1.68) {
+    const followId = ai.followupTech;
+    ai.followupTech = null;
+    if (startTechnique(self, followId)) {
+      ai.moveIntent = 0;
+      ai.decisionCooldown = 0.45;
+      return { moveDir: 0, isGuarding: false };
+    }
+  }
+
+  // Genuine feints bait AI out of guard / read lock!
+  if (opponent.state === 'feint' && dist < 2.2) {
+    ai.guardIntent = false;
+    ai.followupTech = null;
+    if (ai.decisionCooldown < 0.22) ai.decisionCooldown = 0.22;
+  }
+
   const rs = matchRules.roundState;
 
   const myScore = rs.scores[self.side];
@@ -97,17 +144,53 @@ export function updateAI(ai, self, opponent, matchRules, dt) {
     return { moveDir: ai.moveIntent, isGuarding: ai.guardIntent };
   }
 
-  // Reactive defense against opponent's active attack (restrained so player strikes can land)
+  // Reactive defense & anti-spam adaptation against opponent's active attack
   if (opponent.state === 'attack' && opponent.attackId && self.state !== 'attack') {
     const oppTech = TECHNIQUES[opponent.attackId];
     const oppTimings = getEffectiveAttackTimings(opponent, oppTech);
-    const inDangerRange = dist <= oppTech.reach + 0.16;
-    const isEarlyStartup = opponent.attackElapsed < oppTimings.startup * 0.68;
+    const inDangerRange = dist <= oppTech.reach + 0.18;
+    const staleLevel = opponent.activeStaleLevel || 0;
+    const oppWindowHits = (opponent.attackHistory || []).filter((id) => id === opponent.attackId).length;
+    const spamRead = Math.max(staleLevel, Math.max(0, oppWindowHits - 2));
+    const isEarlyStartup = opponent.attackElapsed < oppTimings.startup * (spamRead >= 1 ? 0.88 : 0.68);
+    const seq = opponent.attackSeq || 0;
 
-    if (inDangerRange && isEarlyStartup && ai.decisionCooldown <= 0.02) {
+    if (inDangerRange && isEarlyStartup && ai.reactedOppSeq !== seq && (spamRead >= 1 || ai.decisionCooldown <= 0.04)) {
+      ai.reactedOppSeq = seq;
+      const counterChance =
+        spamRead >= 1 ? Math.min(0.88, 0.22 + spamRead * 0.24 + p.difficulty * 0.18) : p.difficulty * 0.28;
+      const guardChance =
+        spamRead >= 1
+          ? Math.min(0.95, 0.36 + spamRead * 0.24 + p.defense * 0.18)
+          : p.defense * 0.55 + p.difficulty * 0.12;
+
       const reactRoll = Math.random();
-      if (reactRoll < p.difficulty * 0.28) {
-        // Counter-attack or evade!
+      let callout = null;
+      const emitCallout = (txt) => {
+        if (ai.calloutCooldown <= 0) {
+          ai.calloutCooldown = 1.8;
+          callout = txt;
+        }
+      };
+
+      if (reactRoll < counterChance) {
+        if (spamRead >= 1) {
+          const plan = pickAdaptedCounterPlan(opponent.attackId, self.stamina);
+          if (plan.action === 'lean_back') {
+            if (startUtilityAction(self, 'lean_back')) {
+              ai.followupTech = plan.followup;
+              ai.decisionCooldown = 0.24;
+              emitCallout(plan.label);
+              return { moveDir: 0, isGuarding: false, callout };
+            }
+          } else if (startTechnique(self, plan.techId)) {
+            ai.decisionCooldown = 0.48;
+            emitCallout(plan.label);
+            return { moveDir: 0, isGuarding: false, callout };
+          }
+        }
+
+        // Standard counter-attack or evade
         if (oppTech.target === 'head' && Math.random() < 0.45) {
           startUtilityAction(self, 'lean_back');
           ai.decisionCooldown = 0.48;
@@ -124,11 +207,12 @@ export function updateAI(ai, self, opponent, matchRules, dt) {
           return { moveDir: 0, isGuarding: false };
         }
       }
-      if (reactRoll < p.defense * 0.55 + p.difficulty * 0.12) {
+      if (reactRoll < guardChance) {
         ai.guardIntent = true;
         ai.moveIntent = -toOpp * 0.45;
         ai.decisionCooldown = 0.36;
-        return { moveDir: ai.moveIntent, isGuarding: true };
+        if (spamRead >= 2) emitCallout('識破出招！穩固防禦');
+        return { moveDir: ai.moveIntent, isGuarding: true, callout };
       }
     }
   }

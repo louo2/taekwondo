@@ -17,6 +17,7 @@ import {
   TECHNIQUES,
   createFighter,
   resetFighterPosition,
+  resetFighterRoundHistory,
   getEffectiveAttackTimings,
   updateFighterPhysics,
   computeStrikeImpact,
@@ -97,10 +98,20 @@ export function createMatchEngine({
       if (engine.phase !== 'FIGHTING') return false;
       const fighter = engine.fighters[side];
       if (!fighter || !TECHNIQUES[techId]) return false;
-      const ok = startTechnique(fighter, techId);
+      const ok = startTechnique(fighter, techId, { ignoreStale: engine.isTraining });
       if (ok) {
         engine.rules.roundState.stats[side].attacksAttempted += 1;
         engine.playCue('playWhoosh', Boolean(TECHNIQUES[techId].isTurning));
+        if (!engine.isTraining && fighter.activeStaleLevel >= 2) {
+          const pct = Math.round((1 - fighter.activeStaleMult) * 100);
+          engine.addFloatingText(
+            fighter.x,
+            2.18,
+            fighter.activeStaleLevel >= 3 ? `⚠ 同招重複疲勞 (威力-${pct}%)` : `⚠ 連出同招 (威力-${pct}%)`,
+            fighter.activeStaleLevel >= 3 ? '#f97316' : '#facc15',
+            0.95
+          );
+        }
       }
       return ok;
     },
@@ -154,6 +165,8 @@ export function createMatchEngine({
       if (!advanced) return false;
       resetFighterPosition(engine.fighters.blue, -1.45);
       resetFighterPosition(engine.fighters.red, 1.45);
+      resetFighterRoundHistory(engine.fighters.blue);
+      resetFighterRoundHistory(engine.fighters.red);
       engine.phase = 'INTRO';
       engine.phaseTimer = 1.25;
       engine.refereeCall = `第 ${engine.rules.currentRound} 回合 預備`;
@@ -282,6 +295,9 @@ export function stepMatchEngine(engine, dt) {
   // Red side movement (AI or Local 2P / Remote 2P)
   if (engine.redControl === 'ai' && engine.ai.red) {
     const aiControl = updateAI(engine.ai.red, red, blue, rules, clampedDt);
+    if (aiControl.callout) {
+      engine.addFloatingText(red.x, 2.08, aiControl.callout, '#fbbf24', 1.05);
+    }
     if (red.state === 'attack' && red.attackElapsed === 0) {
       rs.stats.red.attacksAttempted += 1;
       engine.playCue('playWhoosh', Boolean(TECHNIQUES[red.attackId]?.isTurning));
@@ -450,10 +466,13 @@ function checkActiveStrike(engine, attacker, defender) {
     engine.playCue('playPssBeep', result.points);
   } else {
     // Blocked or insufficient Newton force
+    const isStaleFail = !impactInfo.isBlocked && (impactInfo.staleLevel || 0) >= 2;
     const msg = impactInfo.isBlocked
       ? `格擋擋下 (${result.impact || 0}N)`
-      : `力量不足 ${result.impact || 0}/${result.threshold || 32}N`;
-    engine.addFloatingText(hitX, hitY + 0.2, msg, '#94a3b8', 0.85);
+      : isStaleFail
+        ? `同招疲勞威力不足 ${result.impact || 0}/${result.threshold || 32}N`
+        : `力量不足 ${result.impact || 0}/${result.threshold || 32}N`;
+    engine.addFloatingText(hitX, hitY + 0.2, msg, isStaleFail ? '#fb923c' : '#94a3b8', 0.9);
     engine.addHitSpark(hitX, hitY, '#cbd5e1', 15);
     engine.playCue('playImpact', false, false);
   }

@@ -236,6 +236,12 @@ export function createFighter(profile, side) {
     attackElapsed: 0,
     attackHasHit: false,
     attackHitsDone: 0,
+    attackSeq: 0,
+    attackHistory: [],
+    lastAttackId: null,
+    repeatAttackCount: 0,
+    activeStaleMult: 1.0,
+    activeStaleLevel: 0,
     guardZone: 'mid', // 'high' | 'mid'
     leanDodgeTimer: 0,
     counterWindowTimer: 0,
@@ -265,10 +271,55 @@ export function resetFighterPosition(fighter, xPos) {
   fighter.leanDodgeTimer = 0;
 }
 
+export function resetFighterRoundHistory(fighter) {
+  fighter.attackHistory = [];
+  fighter.lastAttackId = null;
+  fighter.repeatAttackCount = 0;
+  fighter.activeStaleMult = 1.0;
+  fighter.activeStaleLevel = 0;
+}
+
+/**
+ * Evaluates tactical repetition penalty when throwing the same technique consecutively
+ * or over-concentrating it within the last 6 attacks of the current round.
+ */
+export function computeStaleMoveMetrics(fighter, techId) {
+  const history = fighter.attackHistory || [];
+  const consecutiveCount = fighter.lastAttackId === techId ? (fighter.repeatAttackCount || 0) + 1 : 1;
+  const recentSlice = history.slice(-5);
+  const windowCount = recentSlice.filter((id) => id === techId).length + 1;
+  const repScore = Math.max(consecutiveCount - 1, Math.max(0, windowCount - 2));
+
+  if (repScore <= 0) {
+    return { consecutiveCount, windowCount, repScore: 0, powerMult: 1.0, staminaMult: 1.0, speedMult: 1.0 };
+  }
+  if (repScore === 1) {
+    return { consecutiveCount, windowCount, repScore: 1, powerMult: 0.91, staminaMult: 1.15, speedMult: 0.97 };
+  }
+  if (repScore === 2) {
+    return { consecutiveCount, windowCount, repScore: 2, powerMult: 0.74, staminaMult: 1.45, speedMult: 0.91 };
+  }
+  if (repScore === 3) {
+    return { consecutiveCount, windowCount, repScore: 3, powerMult: 0.56, staminaMult: 1.8, speedMult: 0.85 };
+  }
+  return {
+    consecutiveCount,
+    windowCount,
+    repScore,
+    powerMult: Math.max(0.42, 0.56 - (repScore - 3) * 0.08),
+    staminaMult: 2.1,
+    speedMult: 0.8,
+  };
+}
+
 export function getEffectiveAttackTimings(fighter, tech) {
   const speedMod = 1 + (fighter.stats.speed - 65) * 0.0045;
   const staminaFactor = fighter.stamina < 20 ? 0.82 : 1.0;
-  const mult = Math.max(0.75, Math.min(1.25, speedMod * staminaFactor));
+  const staleSpeedFactor =
+    fighter.state === 'attack' && (fighter.activeStaleLevel || 0) >= 1
+      ? Math.max(0.8, 1 - fighter.activeStaleLevel * 0.05)
+      : 1.0;
+  const mult = Math.max(0.7, Math.min(1.25, speedMod * staminaFactor * staleSpeedFactor));
   return {
     startup: tech.startup / mult,
     active: tech.active,
@@ -276,13 +327,19 @@ export function getEffectiveAttackTimings(fighter, tech) {
   };
 }
 
-export function startTechnique(fighter, techId) {
+export function startTechnique(fighter, techId, options = {}) {
   const tech = TECHNIQUES[techId];
   if (!tech) return false;
   if (fighter.state === 'hitstun' || fighter.state === 'knockdown' || fighter.state === 'attack') {
     return false;
   }
-  if (fighter.stamina < Math.max(4, tech.staminaCost * 0.55)) {
+
+  const metrics = options.ignoreStale
+    ? { consecutiveCount: 1, windowCount: 1, repScore: 0, powerMult: 1.0, staminaMult: 1.0, speedMult: 1.0 }
+    : computeStaleMoveMetrics(fighter, techId);
+  const staminaCost = tech.staminaCost * metrics.staminaMult;
+
+  if (fighter.stamina < Math.max(4, staminaCost * 0.55)) {
     return false;
   }
 
@@ -291,7 +348,24 @@ export function startTechnique(fighter, techId) {
   fighter.attackElapsed = 0;
   fighter.attackHasHit = false;
   fighter.attackHitsDone = 0;
-  fighter.stamina = Math.max(0, fighter.stamina - tech.staminaCost);
+  fighter.attackSeq = (fighter.attackSeq || 0) + 1;
+
+  if (options.ignoreStale) {
+    fighter.activeStaleMult = 1.0;
+    fighter.activeStaleLevel = 0;
+  } else {
+    fighter.lastAttackId = techId;
+    fighter.repeatAttackCount = metrics.consecutiveCount;
+    fighter.activeStaleMult = metrics.powerMult;
+    fighter.activeStaleLevel = metrics.repScore;
+    if (!Array.isArray(fighter.attackHistory)) fighter.attackHistory = [];
+    fighter.attackHistory.push(techId);
+    if (fighter.attackHistory.length > 6) {
+      fighter.attackHistory.shift();
+    }
+  }
+
+  fighter.stamina = Math.max(0, fighter.stamina - staminaCost);
 
   // Forward burst momentum
   fighter.vx = fighter.facing * (tech.forwardStep / Math.max(0.12, tech.startup));
@@ -308,12 +382,22 @@ export function startUtilityAction(fighter, actionType) {
     fighter.stateTimer = 0.18;
     fighter.stamina -= 3;
     fighter.vx = fighter.facing * 2.4;
+    fighter.lastAttackId = null;
+    fighter.repeatAttackCount = 0;
+    if (Array.isArray(fighter.attackHistory) && fighter.attackHistory.length > 0) {
+      fighter.attackHistory.shift();
+    }
     return true;
   }
   if (actionType === 'switch') {
     fighter.state = 'switch';
     fighter.stateTimer = 0.16;
     fighter.leadLeg = fighter.leadLeg === 'left' ? 'right' : 'left';
+    fighter.lastAttackId = null;
+    fighter.repeatAttackCount = 0;
+    if (Array.isArray(fighter.attackHistory) && fighter.attackHistory.length > 0) {
+      fighter.attackHistory.shift();
+    }
     return true;
   }
   if (actionType === 'lean_back') {
@@ -440,7 +524,9 @@ export function computeStrikeImpact(attacker, defender, tech) {
   const variance = 0.93 + Math.random() * 0.14;
 
   const isBlocked = defender.state === 'guard';
-  const impact = tech.powerBase * sweetFactor * powerMult * counterMult * stanceMult * variance;
+  const staleMult = attacker.activeStaleMult ?? 1.0;
+  const staleLevel = attacker.activeStaleLevel || 0;
+  const impact = tech.powerBase * sweetFactor * powerMult * counterMult * stanceMult * staleMult * variance;
 
   return {
     inRange: true,
@@ -448,5 +534,7 @@ export function computeStrikeImpact(attacker, defender, tech) {
     isBlocked,
     isDodged: false,
     isCounter,
+    staleLevel,
+    staleMult,
   };
 }
