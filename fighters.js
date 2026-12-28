@@ -128,6 +128,29 @@ export const OPPONENTS = [
     appearance: { skin: '#d9a77e', hair: '#18181b', dobokTrim: '#111827', heightScale: 1.04 },
     aiProfile: { difficulty: 0.35, style: 'pressure_brawler', aggression: 0.46, defense: 0.28, headBias: 0.16, spinBias: 0.14, feintRate: 0.1 },
   },
+  {
+    id: 'black_gold_operator',
+    locationId: 'kaohsiung_varsity',
+    name: '黑金特戰・夜梟',
+    title: '特約近身格鬥手',
+    country: '神秘特戰',
+    belt: '黑帶三段',
+    weightClass: '-74kg',
+    styleLabel: '黑金特戰近身壓制',
+    quote: '「黑金裝甲啟動，近身距的每一記旋踢與正拳都不留破綻。」',
+    xpReward: 115,
+    rankReward: 80,
+    stats: { speed: 56, power: 58, flexibility: 52, stamina: 58, balance: 58 },
+    appearance: {
+      skin: '#d9a77e',
+      hair: '#111827',
+      dobokTrim: '#ca8a04',
+      heightScale: 1.03,
+      characterId: 'black_gold',
+      gearMode: 'full',
+    },
+    aiProfile: { difficulty: 0.36, style: 'pressure_brawler', aggression: 0.45, defense: 0.36, headBias: 0.24, spinBias: 0.2, feintRate: 0.16 },
+  },
 
   // 3. 左營國家隊訓練中心
   {

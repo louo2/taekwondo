@@ -10,6 +10,11 @@ import {
   applyRefereePose,
   getGearVisibilityForMode,
 } from './arenaPoses.js';
+import {
+  ensureCharacterGlbLoaded,
+  getCachedCharacterTemplate,
+  instantiateGlbFighterEntry,
+} from './customGlbFighter.js';
 import { TECHNIQUES, getEffectiveAttackTimings } from './fighterState.js';
 
 let ctxState = null;
@@ -93,7 +98,14 @@ function initSharedWebGL(width, height) {
       blue: buildFighter3DEntry(scene, 'blue'),
       red: buildFighter3DEntry(scene, 'red'),
     };
+    const customFighters3d = {
+      blue: new Map(),
+      red: new Map(),
+    };
     const referee3d = buildReferee3DEntry(scene);
+
+    // Preload custom GLB fighter in background so switching characters or fighting them is instant
+    ensureCharacterGlbLoaded('black_gold');
 
     const arenaCam = new THREE.PerspectiveCamera(30, width / height, 0.1, 30);
     const showcaseCam = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
@@ -103,6 +115,7 @@ function initSharedWebGL(width, height) {
       renderer,
       scene,
       fighters3d,
+      customFighters3d,
       referee3d,
       arenaCam,
       showcaseCam,
@@ -178,28 +191,79 @@ function applyEquipmentLayerVisibility(equipment, gearMode) {
   }
 }
 
+function hideAllActors(state) {
+  state.fighters3d.blue.rig.root.visible = false;
+  state.fighters3d.red.rig.root.visible = false;
+  for (const side of ['blue', 'red']) {
+    for (const entry of state.customFighters3d[side].values()) {
+      entry.rig.root.visible = false;
+    }
+  }
+  state.referee3d.rig.root.visible = false;
+}
+
+function resolveFighterEntry(state, side, characterId = 'classic') {
+  if (!characterId || characterId === 'classic') {
+    return state.fighters3d[side];
+  }
+  const existing = state.customFighters3d[side].get(characterId);
+  if (existing) return existing;
+
+  const template = getCachedCharacterTemplate(characterId);
+  if (template) {
+    const created = instantiateGlbFighterEntry(state.scene, side, template);
+    if (created) {
+      state.customFighters3d[side].set(characterId, created);
+      return created;
+    }
+  } else {
+    ensureCharacterGlbLoaded(characterId);
+  }
+  return state.fighters3d[side];
+}
+
+function applyEntryHitFlash(entry, intensity) {
+  if (typeof entry.setHitFlash === 'function') {
+    entry.setHitFlash(intensity);
+  } else {
+    setHitFlash(entry.palette, intensity);
+  }
+}
+
 /**
  * Renders either fighter ('blue' protagonist or 'red' opponent) using the 3D Combat Humanoid
- * onto the shared offscreen WebGL canvas aligned with the 2D arena coordinates, then composites
- * onto the 2D arena canvas in the requested drawOrder.
+ * (or a loaded custom .glb humanoid character) onto the shared offscreen WebGL canvas.
  */
-export function drawHero3DInArena(ctx, canvasWidth, canvasHeight, fighter, toScreenX, midX, airborneY, hitFlash) {
+export function drawHero3DInArena(
+  ctx,
+  canvasWidth,
+  canvasHeight,
+  fighter,
+  toScreenX,
+  midX,
+  airborneY,
+  hitFlash,
+  mirrorSameCharacter = false
+) {
   const state = initSharedWebGL(canvasWidth, canvasHeight);
   if (!state) return false;
 
   calibrateArenaCamera(state, canvasWidth, canvasHeight);
 
-  const { renderer, scene, fighters3d, referee3d, arenaCam, pxPerUnitAtFloor, measuredHeightPx, arenaTargetY } = state;
+  const { renderer, scene, arenaCam, pxPerUnitAtFloor, measuredHeightPx, arenaTargetY } = state;
   const side = fighter.side === 'red' ? 'red' : 'blue';
-  const entry = fighters3d[side];
+  const characterId = fighter.appearance?.characterId || 'classic';
+  const entry = resolveFighterEntry(state, side, characterId);
 
-  fighters3d.blue.rig.root.visible = side === 'blue';
-  fighters3d.red.rig.root.visible = side === 'red';
-  referee3d.rig.root.visible = false;
+  hideAllActors(state);
+  entry.rig.root.visible = true;
 
-  // Sync belt rank/custom belt color, gear mode, and hit flash
+  // Sync belt rank/custom belt color, mirror contrast, gear mode, and hit flash
   setBeltRankStyle(entry.palette, fighter.belt || '黑帶一段', fighter.appearance?.beltColor || '');
-  setHitFlash(entry.palette, hitFlash);
+  if (typeof entry.setMirrorCrimsonTint === 'function') {
+    entry.setMirrorCrimsonTint(side === 'red' && mirrorSameCharacter);
+  }
+  applyEntryHitFlash(entry, hitFlash);
   applyEquipmentLayerVisibility(entry.equipment, fighter.appearance?.gearMode || 'full');
 
   // Apply full articulated Taekwondo pose
@@ -241,9 +305,8 @@ export function drawReferee3DInArena(ctx, canvasWidth, canvasHeight, toScreenX, 
 
   calibrateArenaCamera(state, canvasWidth, canvasHeight);
 
-  const { renderer, scene, fighters3d, referee3d, arenaCam, pxPerUnitAtFloor, measuredHeightPx, arenaTargetY } = state;
-  fighters3d.blue.rig.root.visible = false;
-  fighters3d.red.rig.root.visible = false;
+  const { renderer, scene, referee3d, arenaCam, pxPerUnitAtFloor, measuredHeightPx, arenaTargetY } = state;
+  hideAllActors(state);
   referee3d.rig.root.visible = true;
 
   const winner =
@@ -285,18 +348,20 @@ export function drawReferee3DInArena(ctx, canvasWidth, canvasHeight, toScreenX, 
 /**
  * Renders an interactive 3D preview of the protagonist into a target 2D/preview canvas (Profile page).
  */
-export function renderHero3DShowcase(targetCanvas, { gearMode = 'full', poseId = 'fighting', belt = '藍帶 (4級)', beltColor = '', time = 0, yaw = -0.35 } = {}) {
+export function renderHero3DShowcase(
+  targetCanvas,
+  { characterId = 'classic', gearMode = 'full', poseId = 'fighting', belt = '藍帶 (4級)', beltColor = '', time = 0, yaw = -0.35 } = {}
+) {
   if (!targetCanvas) return false;
   const w = targetCanvas.width || 320;
   const h = targetCanvas.height || 300;
   const state = initSharedWebGL(w, h);
   if (!state) return false;
 
-  const { renderer, scene, fighters3d, referee3d, showcaseCam } = state;
-  const entry = fighters3d.blue;
-  fighters3d.blue.rig.root.visible = true;
-  fighters3d.red.rig.root.visible = false;
-  referee3d.rig.root.visible = false;
+  const { renderer, scene, showcaseCam } = state;
+  const entry = resolveFighterEntry(state, 'blue', characterId);
+  hideAllActors(state);
+  entry.rig.root.visible = true;
 
   if (state.glCanvas.width !== w || state.glCanvas.height !== h) {
     state.glCanvas.width = w;
@@ -312,7 +377,10 @@ export function renderHero3DShowcase(targetCanvas, { gearMode = 'full', poseId =
   showcaseCam.updateProjectionMatrix();
 
   setBeltRankStyle(entry.palette, belt, beltColor);
-  setHitFlash(entry.palette, 0);
+  if (typeof entry.setMirrorCrimsonTint === 'function') {
+    entry.setMirrorCrimsonTint(false);
+  }
+  applyEntryHitFlash(entry, 0);
   applyEquipmentLayerVisibility(entry.equipment, gearMode);
   applyShowcasePose(entry.rig, entry.equipment, poseId, time);
 

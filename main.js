@@ -5,6 +5,7 @@ import { createMatchEngine, stepMatchEngine, exportMatchSnapshot, applyMatchSnap
 import { renderMatchCanvas } from './renderer.js';
 import { renderHero3DShowcase } from './hero3dRenderer.js';
 import { HERO_GEAR_MODES } from './arenaPoses.js';
+import { HERO_CHARACTER_MODELS, ensureCharacterGlbLoaded, getCharacterModelSpec } from './customGlbFighter.js';
 import { BELT_COLOR_PRESETS, isValidHexColor, resolveBeltColors } from './materials.js';
 import {
   createWebRTCDuelSession,
@@ -54,6 +55,8 @@ let touchGamepadActive =
   (typeof window !== 'undefined' && window.innerWidth <= 1024);
 const pvpUiState = {
   onlineTab: 'host',
+  localP1CharId: null,
+  localP2CharId: 'black_gold',
   localP2Name: '王必勝',
   roundSec: 75,
   fairStats: true,
@@ -452,7 +455,17 @@ function renderProfileView() {
           </div>
           <div class="hero-3d-controls">
             <div class="hero-3d-title">3D 戰鬥人形主角外觀</div>
-            <div class="hero-3d-sub">套用自 3D 戰鬥人形：白金裝甲機體＋跆拳道服與電子護具</div>
+            <div class="hero-3d-sub" id="hero-3d-char-sub">${escapeHtml(getCharacterModelSpec(p.appearance?.characterId || 'classic').subtitle)}</div>
+            <div class="hero-3d-label">參戰角色機體</div>
+            <div class="hero-3d-btn-group">
+              ${HERO_CHARACTER_MODELS.map(
+                (m) => `
+                  <button class="hero-3d-pill ${(p.appearance?.characterId || 'classic') === m.id ? 'active' : ''}" data-char-model="${m.id}">
+                    ${escapeHtml(m.label)}
+                  </button>
+                `
+              ).join('')}
+            </div>
             <div class="hero-3d-label">上場裝備外觀</div>
             <div class="hero-3d-btn-group">
               ${HERO_GEAR_MODES.map(
@@ -612,6 +625,19 @@ function renderProfileView() {
     }
   });
 
+  container.querySelectorAll('[data-char-model]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const charId = btn.dataset.charModel;
+      if (!career.player.appearance) career.player.appearance = {};
+      career.player.appearance.characterId = charId;
+      ensureCharacterGlbLoaded(charId);
+      saveCareer(career);
+      container.querySelectorAll('[data-char-model]').forEach((b) => b.classList.toggle('active', b === btn));
+      const subEl = document.getElementById('hero-3d-char-sub');
+      if (subEl) subEl.textContent = getCharacterModelSpec(charId).subtitle;
+    });
+  });
+
   container.querySelectorAll('[data-gear-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!career.player.appearance) career.player.appearance = {};
@@ -704,6 +730,7 @@ function startProfileHeroPreview() {
       heroShowcaseState.yaw += dt * 0.42;
     }
     renderHero3DShowcase(el, {
+      characterId: career.player.appearance?.characterId || 'classic',
       gearMode: career.player.appearance?.gearMode || 'full',
       poseId: heroShowcaseState.poseId,
       belt: career.player.belt,
@@ -760,6 +787,8 @@ function renderPvpView() {
   if (!container) return;
   const rtcSupported = isWebRTCSupported();
   const hasWaitingSession = Boolean(netSession);
+  const p1CharId = pvpUiState.localP1CharId || career.player.appearance?.characterId || 'classic';
+  const p2CharId = pvpUiState.localP2CharId || 'black_gold';
 
   container.innerHTML = `
     <div class="pvp-grid">
@@ -784,6 +813,21 @@ function renderPvpView() {
           <label class="pvp-field">
             紅方 2P 名稱
             <input id="pvp-local-p2" type="text" maxlength="14" value="${escapeHtml(pvpUiState.localP2Name)}" />
+          </label>
+        </div>
+
+        <div class="pvp-form-row">
+          <label class="pvp-field">
+            青方 1P 參戰角色
+            <select id="pvp-local-p1-char">
+              ${HERO_CHARACTER_MODELS.map((m) => `<option value="${m.id}" ${p1CharId === m.id ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
+            </select>
+          </label>
+          <label class="pvp-field">
+            紅方 2P 參戰角色
+            <select id="pvp-local-p2-char">
+              ${HERO_CHARACTER_MODELS.map((m) => `<option value="${m.id}" ${p2CharId === m.id ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
+            </select>
           </label>
         </div>
 
@@ -933,6 +977,14 @@ function renderPvpView() {
   document.getElementById('pvp-local-p2')?.addEventListener('input', (e) => {
     pvpUiState.localP2Name = e.target.value;
   });
+  document.getElementById('pvp-local-p1-char')?.addEventListener('change', (e) => {
+    pvpUiState.localP1CharId = e.target.value;
+    ensureCharacterGlbLoaded(e.target.value);
+  });
+  document.getElementById('pvp-local-p2-char')?.addEventListener('change', (e) => {
+    pvpUiState.localP2CharId = e.target.value;
+    ensureCharacterGlbLoaded(e.target.value);
+  });
   document.getElementById('pvp-round-sec')?.addEventListener('change', (e) => {
     pvpUiState.roundSec = Number(e.target.value) || 75;
   });
@@ -944,12 +996,17 @@ function renderPvpView() {
     sound.unlock();
     const p1Name = document.getElementById('pvp-local-p1')?.value.trim() || career.player.name;
     const p2Name = document.getElementById('pvp-local-p2')?.value.trim() || '王必勝';
+    const selP1Char = document.getElementById('pvp-local-p1-char')?.value || p1CharId;
+    const selP2Char = document.getElementById('pvp-local-p2-char')?.value || p2CharId;
     pvpUiState.localP2Name = p2Name;
     const useFair = document.getElementById('pvp-fair-stats')?.checked ?? true;
     const roundSec = Number(document.getElementById('pvp-round-sec')?.value) || 75;
 
     const blueProfile = buildPvpFighterProfile(career.player, p1Name, 'blue', useFair);
+    blueProfile.appearance.characterId = selP1Char;
     const redProfile = buildPvpFighterProfile(null, p2Name, 'red', true);
+    redProfile.appearance.characterId = selP2Char;
+    redProfile.appearance.gearMode = 'full';
     startLocalPvpMatch(blueProfile, redProfile, { roundDurationSec: roundSec });
   });
 

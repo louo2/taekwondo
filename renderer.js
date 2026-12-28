@@ -56,8 +56,11 @@ export function renderMatchCanvas(canvas, engine) {
   }
 
   // 4. Fighters (render attacker in front)
+  const sameCharacterId =
+    (blue.appearance?.characterId || 'classic') === (red.appearance?.characterId || 'classic') &&
+    (blue.appearance?.characterId || 'classic') !== 'classic';
   const drawOrder = red.state === 'attack' && blue.state !== 'attack' ? [blue, red] : [red, blue];
-  const camCtx = { w, h, midX };
+  const camCtx = { w, h, midX, sameCharacterId };
   for (const f of drawOrder) {
     drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, engine.lastHitFlash[f.side], camCtx);
   }
@@ -663,7 +666,8 @@ function drawFighter(ctx, f, toScreenX, floorY, pxPerMeter, hitFlash, camCtx) {
       toScreenX,
       camCtx.midX,
       f.state === 'knockdown' ? 0 : airborneY,
-      hitFlash
+      hitFlash,
+      Boolean(camCtx.sameCharacterId)
     );
     if (rendered3D) {
       if (f.state !== 'knockdown') {

@@ -94,7 +94,8 @@ function sanitizeRemoteProfile(raw) {
   };
   const srcStats = src.stats && typeof src.stats === 'object' ? src.stats : {};
   const srcApp = src.appearance && typeof src.appearance === 'object' ? src.appearance : {};
-  const validModes = ['full', 'noHeadgear', 'dobokOnly', 'armor'];
+  const validModes = ['full', 'noHeadgear', 'dobok', 'base'];
+  const validCharacters = ['classic', 'black_gold'];
   return {
     name: String(src.name || '線上對手').trim().slice(0, 14) || '線上對手',
     belt: String(src.belt || '黑帶二段').trim().slice(0, 16) || '黑帶二段',
@@ -106,6 +107,7 @@ function sanitizeRemoteProfile(raw) {
       balance: clampStat(srcStats.balance, 75),
     },
     appearance: {
+      characterId: validCharacters.includes(srcApp.characterId) ? srcApp.characterId : 'classic',
       gearMode: validModes.includes(srcApp.gearMode) ? srcApp.gearMode : 'full',
       beltColor: typeof srcApp.beltColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(srcApp.beltColor) ? srcApp.beltColor : '',
       heightScale: Number.isFinite(Number(srcApp.heightScale))
