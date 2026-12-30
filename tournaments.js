@@ -24,7 +24,7 @@ export const OPEN_TOURNAMENTS = [
       runnerUpRank: 55,
       medalTitle: '城市公開賽金牌',
     },
-    seedPool: ['lin_xiaoyu', 'chen_coach', 'wu_ting', 'zhang_wei'],
+    seedPool: ['lin_xiaoyu', 'chen_coach', 'yu_geshou', 'kong_weian', 'pan_kemi', 'zhong_enning', 'wu_ting', 'zhang_wei'],
     description: '開放各級道館選手自由報名的 4 強單敗淘汰賽，電子護具門檻親民，適合測試實戰節奏！',
   },
   {
@@ -47,7 +47,7 @@ export const OPEN_TOURNAMENTS = [
       runnerUpRank: 100,
       medalTitle: '全國公開賽冠軍',
     },
-    seedPool: ['lin_xiaoyu', 'chen_coach', 'wu_ting', 'zhang_wei', 'su_yuna', 'kuo_heng', 'somchai_thai'],
+    seedPool: ['ruan_yunhan', 'chen_yale', 'huang_jingxuan', 'li_chenwei', 'pan_guanyi', 'pan_yikai', 'zheng_kexin', 'chen_yuxiang', 'su_yuna', 'kuo_heng'],
     description: '全國 8 強單敗淘汰制，各校隊與國訓選手齊聚，三戰兩勝考驗體能與戰術。',
   },
   {

@@ -263,6 +263,13 @@ function renderLocationDetail() {
     </div>
   `;
 
+  // Preload custom GLB models whenever inspecting a dojang or starting a match
+  for (const opp of opps) {
+    if (opp.appearance?.characterId) {
+      ensureCharacterGlbLoaded(opp.appearance.characterId);
+    }
+  }
+
   container.querySelectorAll('.challenge-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const opp = getOpponentById(btn.dataset.oppId);
@@ -1313,6 +1320,8 @@ function configureScoreboardParticipants() {
 // --- VIEW 4: ARENA & MATCH LOOP ---
 function startMatch(opponentProfile, context) {
   sound.unlock();
+  ensureCharacterGlbLoaded(career.player.appearance?.characterId);
+  ensureCharacterGlbLoaded(opponentProfile?.appearance?.characterId);
   matchContext = { ...context, opponent: opponentProfile };
   modalShownForPhase = null;
   arenaModal.classList.add('hidden');
@@ -1337,6 +1346,8 @@ function startMatch(opponentProfile, context) {
 
 function startLocalPvpMatch(blueProfile, redProfile, rulesConfig) {
   sound.unlock();
+  ensureCharacterGlbLoaded(blueProfile?.appearance?.characterId);
+  ensureCharacterGlbLoaded(redProfile?.appearance?.characterId);
   matchContext = { mode: 'local_pvp', blueProfile, redProfile, rulesConfig };
   modalShownForPhase = null;
   arenaModal.classList.add('hidden');
@@ -1362,6 +1373,8 @@ function startLocalPvpMatch(blueProfile, redProfile, rulesConfig) {
 
 function startOnlinePvpMatch(role, blueProfile, redProfile, rulesConfig) {
   sound.unlock();
+  ensureCharacterGlbLoaded(blueProfile?.appearance?.characterId);
+  ensureCharacterGlbLoaded(redProfile?.appearance?.characterId);
   matchContext = { mode: 'online_pvp', role, blueProfile, redProfile, rulesConfig };
   modalShownForPhase = null;
   lastNetSyncSentAt = 0;
@@ -1389,6 +1402,7 @@ function startOnlinePvpMatch(role, blueProfile, redProfile, rulesConfig) {
 
 function startTrainingSession() {
   sound.unlock();
+  ensureCharacterGlbLoaded(career.player.appearance?.characterId);
   matchContext = { mode: 'training', opponent: null };
   modalShownForPhase = null;
   arenaModal.classList.add('hidden');

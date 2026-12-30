@@ -788,7 +788,7 @@ export function applyArenaFighterPose(rig, beltTails, fighter, getEffectiveTimin
 
   snapPlantedFootToMat(rig, isAirborne, isKnockdown);
 
-  if (beltTails) {
+  if (beltTails?.beltTailL && beltTails?.beltTailR) {
     const sway = Math.sin(fighter.bouncePhase * 0.9) * 0.08;
     const velLag = THREE.MathUtils.clamp((fighter.vx || 0) * fighter.facing * 0.08, -0.35, 0.35);
     const kickLift = Math.max(0, -finalPose.hipR[0] - 0.4, -finalPose.hipL[0] - 0.4) * 0.22;
@@ -851,7 +851,7 @@ export function applyShowcasePose(rig, beltTails, poseId, time) {
   applyBoneRotations(rig, pose);
   snapPlantedFootToMat(rig, false, false);
 
-  if (beltTails) {
+  if (beltTails?.beltTailL && beltTails?.beltTailR) {
     const sway = Math.sin(time * 4.6) * 0.08;
     const kickLift = Math.max(0, -pose.hipR[0] - 0.4, -pose.hipL[0] - 0.4) * 0.22;
     beltTails.beltTailL.rotation.x = -0.24 - kickLift + sway * 0.7;
