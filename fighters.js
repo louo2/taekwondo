@@ -97,7 +97,7 @@ export const OPPONENTS = [
   {
     id: 'yu_geshou',
     locationId: 'taipei_community',
-    name: '余歌手',
+    name: '余0手',
     title: '三甲飛翼新星',
     country: '三甲',
     belt: '藍帶',
@@ -113,7 +113,7 @@ export const OPPONENTS = [
   {
     id: 'kong_weian',
     locationId: 'taipei_community',
-    name: '孔維安',
+    name: '孔0安',
     title: '三甲雙刀劍士',
     country: '三甲',
     belt: '藍帶',
@@ -129,7 +129,7 @@ export const OPPONENTS = [
   {
     id: 'pan_kemi',
     locationId: 'taipei_community',
-    name: '潘坷宓',
+    name: '潘0宓',
     title: '三甲推進重砲手',
     country: '三甲',
     belt: '紅帶',
@@ -145,7 +145,7 @@ export const OPPONENTS = [
   {
     id: 'zhong_enning',
     locationId: 'taipei_community',
-    name: '鍾恩甯',
+    name: '鍾0甯',
     title: '三甲雙刃遊擊手',
     country: '三甲',
     belt: '紅帶',
@@ -218,7 +218,7 @@ export const OPPONENTS = [
   {
     id: 'ruan_yunhan',
     locationId: 'kaohsiung_varsity',
-    name: '阮允涵',
+    name: '阮0涵',
     title: '三甲披風疾風手',
     country: '三甲',
     belt: '黑帶一段',
@@ -234,7 +234,7 @@ export const OPPONENTS = [
   {
     id: 'chen_yale',
     locationId: 'kaohsiung_varsity',
-    name: '陳亞勒',
+    name: '陳0勒',
     title: '三甲頭帶重拳客',
     country: '三甲',
     belt: '黑帶一段',
@@ -250,7 +250,7 @@ export const OPPONENTS = [
   {
     id: 'huang_jingxuan',
     locationId: 'kaohsiung_varsity',
-    name: '黃靖軒',
+    name: '黃0軒',
     title: '三甲全武裝道服師',
     country: '三甲',
     belt: '黑帶二段',
@@ -266,7 +266,7 @@ export const OPPONENTS = [
   {
     id: 'li_chenwei',
     locationId: 'kaohsiung_varsity',
-    name: '李辰瑋',
+    name: '李0瑋',
     title: '四甲賽博重甲戰士',
     country: '四甲',
     belt: '黑帶二段',
@@ -316,7 +316,7 @@ export const OPPONENTS = [
   {
     id: 'pan_guanyi',
     locationId: 'national_center',
-    name: '潘冠邑',
+    name: '潘0邑',
     title: '四甲道服雙刀主力',
     country: '四甲',
     belt: '黑帶三段',
@@ -332,7 +332,7 @@ export const OPPONENTS = [
   {
     id: 'pan_yikai',
     locationId: 'national_center',
-    name: '潘奕愷',
+    name: '潘0愷',
     title: '四甲光環武神',
     country: '四甲',
     belt: '黑帶四段',
@@ -348,7 +348,7 @@ export const OPPONENTS = [
   {
     id: 'zheng_kexin',
     locationId: 'national_center',
-    name: '鄭可欣',
+    name: '鄭0欣',
     title: '四甲武士快腿代表',
     country: '四甲',
     belt: '黑帶四段',
@@ -364,7 +364,7 @@ export const OPPONENTS = [
   {
     id: 'chen_yuxiang',
     locationId: 'national_center',
-    name: '陳羽翔',
+    name: '陳0翔',
     title: '四甲飛翼動力王牌',
     country: '四甲',
     belt: '黑帶四段',
